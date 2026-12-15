@@ -9,14 +9,15 @@ import { notFound } from "next/navigation";
 import { Suspense, use } from "react";
 import dynamic from "next/dynamic";
 import { NextPage } from "next";
+import { SpacingClasses } from "@/utils/constants";
 import SponsorBanner from "@/components/ui/other/SponsorBanner";
-const PhotosSection = dynamic(() => import("@/components/ui/other/PhotosSection"));
 const TvShowRelatedSection = dynamic(() => import("@/components/sections/TV/Details/Related"));
 const TvShowCastsSection = dynamic(() => import("@/components/sections/TV/Details/Casts"));
 const TvShowBackdropSection = dynamic(() => import("@/components/sections/TV/Details/Backdrop"));
 const TvShowOverviewSection = dynamic(() => import("@/components/sections/TV/Details/Overview"));
 const TvShowsSeasonsSelection = dynamic(() => import("@/components/sections/TV/Details/Seasons"));
 const CommunitySection = dynamic(() => import("@/components/sections/Shared/CommunitySection"));
+const TrailersSection = dynamic(() => import("@/components/sections/Shared/Trailers"));
 
 const TVShowDetailPage: NextPage<Params<{ id: number }>> = ({ params }) => {
   const { id } = use(params);
@@ -54,24 +55,28 @@ const TVShowDetailPage: NextPage<Params<{ id: number }>> = ({ params }) => {
   if (error) notFound();
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className={SpacingClasses.reset}>
       <Suspense
         fallback={
           <Spinner size="lg" className="absolute-center" color="warning" variant="simple" />
         }
       >
-        <div className="flex flex-col gap-10">
-          <TvShowBackdropSection tv={tv} />
-          <TvShowOverviewSection
-            onViewEpisodesClick={() => scrollIntoView({ alignment: "center" })}
-            tv={tv}
-          />
-          <SponsorBanner />
-          <CommunitySection mediaId={id} mediaType="tv" color="warning" />
-          <TvShowCastsSection casts={tv.credits.cast} />
-          <PhotosSection images={tv.images.backdrops} type="tv" />
-          <TvShowsSeasonsSelection ref={targetRef} id={id} seasons={tv.seasons} />
-          <TvShowRelatedSection tv={tv} />
+        <div className="min-h-screen bg-background">
+          <div>
+            <TvShowBackdropSection tv={tv} />
+            <TvShowOverviewSection
+              onViewEpisodesClick={() => scrollIntoView({ alignment: "center" })}
+              tv={tv}
+            />
+          </div>
+          <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-12 px-4 py-8 sm:px-7 lg:px-12">
+            <TvShowsSeasonsSelection ref={targetRef} id={id} seasons={tv.seasons} />
+            <TvShowCastsSection casts={tv.credits.cast} />
+            <TrailersSection videos={tv.videos.results} />
+            <TvShowRelatedSection tv={tv} />
+            <CommunitySection mediaId={id} mediaType="tv" color="warning" />
+            <SponsorBanner />
+          </div>
         </div>
       </Suspense>
     </div>

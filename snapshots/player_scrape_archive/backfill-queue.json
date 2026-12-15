@@ -1945,5 +1945,92 @@
       "primevids"
     ],
     "reason": "No playable sources found"
+  },
+  {
+    "requestKey": "tv_85021_s2_e6",
+    "request": {
+      "type": "tv",
+      "id": "85021",
+      "season": "2",
+      "episode": "6"
+    },
+    "attempts": 0,
+    "dueAt": "2026-12-15T19:14:41.729Z",
+    "createdAt": "2026-12-15T13:14:41.729Z",
+    "updatedAt": "2026-12-15T13:14:41.729Z",
+    "missingProviders": [
+      "flowcast",
+      "guru",
+      "primevids"
+    ],
+    "reason": "No playable sources found"
+  },
+  {
+    "requestKey": "movie_1003596",
+    "request": {
+      "type": "movie",
+      "id": "1003596"
+    },
+    "attempts": 0,
+    "dueAt": "2026-12-16T03:02:03.631Z",
+    "createdAt": "2026-12-15T12:54:17.308Z",
+    "updatedAt": "2026-12-15T21:02:03.631Z",
+    "missingProviders": [
+      "flowcast",
+      "guru",
+      "primevids"
+    ],
+    "reason": "No playable sources found"
+  },
+  {
+    "requestKey": "movie_1515392",
+    "request": {
+      "type": "movie",
+      "id": "1515392"
+    },
+    "attempts": 0,
+    "dueAt": "2026-12-16T04:07:12.271Z",
+    "createdAt": "2026-12-15T22:07:12.271Z",
+    "updatedAt": "2026-12-15T22:07:12.271Z",
+    "missingProviders": [
+      "flowcast",
+      "guru",
+      "primevids"
+    ],
+    "reason": "No playable sources found"
+  },
+  {
+    "requestKey": "movie_1368166",
+    "request": {
+      "type": "movie",
+      "id": "1368166"
+    },
+    "attempts": 0,
+    "dueAt": "2026-12-16T04:14:26.193Z",
+    "createdAt": "2026-12-15T22:14:26.193Z",
+    "updatedAt": "2026-12-15T22:14:26.193Z",
+    "missingProviders": [
+      "flowcast",
+      "guru",
+      "primevids"
+    ],
+    "reason": "No playable sources found"
+  },
+  {
+    "requestKey": "movie_1400940",
+    "request": {
+      "type": "movie",
+      "id": "1400940"
+    },
+    "attempts": 0,
+    "dueAt": "2026-12-16T04:27:46.494Z",
+    "createdAt": "2026-12-15T22:27:46.494Z",
+    "updatedAt": "2026-12-15T22:27:46.494Z",
+    "missingProviders": [
+      "flowcast",
+      "guru",
+      "primevids"
+    ],
+    "reason": "No playable sources found"
   }
 ]

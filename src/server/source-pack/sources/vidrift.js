@@ -1,80 +1,138 @@
-'use strict';
+import { formatStreamResult } from '../utils/helpers.js';
 
-const BASE = "https://vidrift.in";
-
-const DEFAULT_HEADERS = {
-    "Accept": "*/*",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Cache-Control": "no-cache",
-    "Pragma": "no-cache",
-    "Referer": `${BASE}/`,
-    "Origin": BASE,
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 Edg/150.0.0.0"
-};
-
-let cachedSecret = null;
-let secretTimestamp = 0;
-const SECRET_TTL_MS = 5 * 60 * 1000;
-
-async function fetchVrSecret() {
-    const now = Date.now();
-    if (cachedSecret && (now - secretTimestamp) < SECRET_TTL_MS) return cachedSecret;
-    try {
-        const res = await fetch(`${BASE}/embed/movie/550?primarycolor=7ef7c4`, { headers: { ...DEFAULT_HEADERS, "Accept": "text/html" }, signal: AbortSignal.timeout(8000) });
-        if (!res.ok) throw new Error();
-        const html = await res.text();
-        const patterns = [/const\s+VR_SECRET\s*=\s*['"`]([^'"`]+)['"`]/, /var\s+VR_SECRET\s*=\s*['"`]([^'"`]+)['"`]/, /VR_SECRET\s*=\s*['"`]([^'"`]+)['"`]/];
-        for (const pattern of patterns) {
-            const match = html.match(pattern);
-            if (match) { cachedSecret = match[1] || match[0]; secretTimestamp = now; return cachedSecret; }
-        }
-        throw new Error();
-    } catch {
-        cachedSecret = 'vr_sec_v2_9kL8mN4qR2tX';
-        secretTimestamp = now;
-        return cachedSecret;
-    }
-}
-
-function vrHash(s) {
-    let h = 0;
-    for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
-    return Math.abs(h).toString(36).padStart(8, '0');
-}
-
-async function vrToken() {
-    const secret = await fetchVrSecret();
-    const t = Math.floor(Date.now() / 1000);
-    return t + '-' + vrHash(t + ':' + secret);
-}
+const EMBEDS = ['https://embed.vidrift.in', 'https://embed.vidrift.net'];
+const PARENT_ORIGIN = 'https://vidrift.net';
+const UA = 'Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
 
 export async function getStream(args) {
-    const { id, s, e, server: serverName } = args;
-    const type = s != null && e != null ? "tv" : "movie";
-    const t = await vrToken();
-    const endpoint = type === "tv" ? `${BASE}/api/source/tv/${id}/${s}/${e}?_t=${t}&source=embed` : `${BASE}/api/source/movie/${id}?_t=${t}&source=embed`;
-    try {
-        const res = await fetch(endpoint, { headers: DEFAULT_HEADERS, signal: AbortSignal.timeout(10000) });
-        if (!res.ok) return null;
-        const data = await res.json();
-        if (!data.success || !Array.isArray(data.streams) || !data.streams.length) return null;
-        const allUrls = data.streams.map(stream => ({
-            url: stream.proxyUrl.startsWith("http") ? stream.proxyUrl : `${BASE}${stream.proxyUrl}`,
-            server: `VidRift - Server ${stream.index + 1}`,
-            type: "hls",
-            headers: DEFAULT_HEADERS,
-            skipProxy: true
-        }));
-        if (serverName && serverName !== "all") {
-            const filtered = allUrls.filter(x => x.server === serverName);
-            return filtered.length ? { allUrls: filtered } : null;
-        }
-        return { allUrls };
-    } catch { return null; }
-}
+    const { id, s, e } = args || {};
+    if (!id) return null;
 
-export async function getSources(args) {
-    const res = await getStream(args);
-    if (!res?.allUrls) return ["VidRift - Server 1"];
-    return res.allUrls.map(x => x.server);
+    const isTv = s != null && e != null;
+    const path = isTv
+        ? `/api/boot/tv/${encodeURIComponent(id)}/${encodeURIComponent(s)}/${encodeURIComponent(e)}`
+        : `/api/boot/movie/${encodeURIComponent(id)}`;
+
+    try {
+        let data = null;
+        let activeEmbedHost = EMBEDS[0];
+
+        for (const embedHost of EMBEDS) {
+            try {
+                const res = await fetch(`${embedHost}${path}`, {
+                    headers: {
+                        'User-Agent': UA,
+                        Accept: '*/*',
+                        'Accept-Language': 'en-US,en;q=0.9',
+                        Referer: `${embedHost}/embed2/play`,
+                        'x-embed-parent': PARENT_ORIGIN,
+                        'sec-fetch-mode': 'cors',
+                        'sec-fetch-site': 'same-origin',
+                        'sec-fetch-dest': 'empty',
+                    },
+                    signal: AbortSignal.timeout(8000),
+                });
+                if (!res.ok) continue;
+
+                const parsed = await res.json().catch(() => null);
+                if (parsed?.meta) {
+                    data = parsed;
+                    activeEmbedHost = embedHost;
+                    break;
+                }
+            } catch { }
+        }
+
+        const meta = data?.meta;
+        if (!meta) return null;
+
+        const allUrls = [];
+        const seen = new Set();
+
+        const bbUrl = typeof meta.bigbangUrl === 'string' && meta.bigbangUrl.startsWith('http')
+            ? meta.bigbangUrl
+            : (typeof meta.bigbangFallback === 'string' && meta.bigbangFallback.startsWith('http') ? meta.bigbangFallback : null);
+
+        if (bbUrl && !seen.has(bbUrl)) {
+            seen.add(bbUrl);
+            allUrls.push({
+                url: bbUrl,
+                server: 'ViDrift - BigBang',
+                quality: 'Auto',
+                type: 'hls',
+                headers: { 'User-Agent': UA },
+            });
+        }
+
+        const laneChecks = await Promise.allSettled(
+            [
+                ['Evion', meta.evionUrl],
+                ['Vexon', meta.vexonUrl],
+            ].map(async ([laneLabel, laneUrl]) => {
+                if (!laneUrl || typeof laneUrl !== 'string' || !laneUrl.startsWith('http')) return null;
+                const checkRes = await fetch(laneUrl, {
+                    method: 'HEAD',
+                    headers: { 'User-Agent': UA },
+                    signal: AbortSignal.timeout(1500),
+                });
+                return checkRes.ok ? { laneLabel, laneUrl } : null;
+            })
+        );
+
+        for (const r of laneChecks) {
+            if (r.status !== 'fulfilled' || !r.value) continue;
+            const { laneLabel, laneUrl } = r.value;
+            if (seen.has(laneUrl)) continue;
+            seen.add(laneUrl);
+            allUrls.push({
+                url: laneUrl,
+                server: `ViDrift - ${laneLabel}`,
+                quality: 'Auto',
+                type: 'hls',
+                headers: { 'User-Agent': UA },
+            });
+        }
+
+        if (Array.isArray(meta.orionStreams)) {
+            for (const item of meta.orionStreams) {
+                if (!item?.url || typeof item.url !== 'string') continue;
+                const streamUrl = item.url.startsWith('/') ? `${activeEmbedHost}${item.url}` : item.url;
+                if (!streamUrl.startsWith('http') || seen.has(streamUrl)) continue;
+                seen.add(streamUrl);
+
+                let height = 0;
+                if (Array.isArray(item.rungs)) {
+                    for (const r of item.rungs) {
+                        if (r?.height) height = Math.max(height, r.height);
+                    }
+                }
+
+                const quality = height >= 2000
+                    ? '4K'
+                    : height >= 1000
+                        ? '1080p'
+                        : height > 0
+                            ? `${height}p`
+                            : 'Auto';
+                const rawName = item.name ? item.name.replace(/^Orion\s*[·-]\s*/i, '').trim() : 'Orion';
+
+                allUrls.push({
+                    url: streamUrl,
+                    server: `ViDrift - Orion ${rawName} (${quality})`,
+                    quality,
+                    type: item.type === 'mp4' ? 'mp4' : 'hls',
+                    headers: {
+                        Referer: `${activeEmbedHost}/`,
+                        'User-Agent': UA,
+                    },
+                });
+            }
+        }
+
+        if (!allUrls.length) return null;
+
+        return formatStreamResult(allUrls);
+    } catch {
+        return null;
+    }
 }

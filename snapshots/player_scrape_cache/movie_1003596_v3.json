@@ -1,0 +1,209 @@
+{
+  "cachedAt": "2026-12-15T21:02:03.633Z",
+  "urlsRefreshedAt": "2026-12-15T21:02:03.633Z",
+  "sources": [
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fimg.fcxmb.com%2Fmyhls_mps%2F2023_12yue%2FAvengers_Endgam_720P%2Findex_266.m3u8&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fcinemaos.live%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fcinemaos.live%22%2C%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Odeon FHD",
+      "provider": "sourcepack-cinemaos",
+      "default": true
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fimg.fcxmb.com%2Fhls_mps%2F3853eb4e5f34e9e98d1ac011e21044ebd55e8e90%2F720%2Findex_266.m3u8&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fcinemaos.live%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fcinemaos.live%22%2C%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Odeon FHD",
+      "provider": "sourcepack-cinemaos",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fimg.hscow.com%2Fhls%2Fd80073b0b459f191f0a6d57526e33d76%2F720%2Findex_287.m3u8&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fcinemaos.live%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fcinemaos.live%22%2C%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Odeon FHD",
+      "provider": "sourcepack-cinemaos",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fimg.hscow.com%2Fhls_mps%2F27ad9f48a26a2a439a7fe604b036a632%2F720%2Findex_287.m3u8&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fcinemaos.live%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fcinemaos.live%22%2C%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Odeon FHD",
+      "provider": "sourcepack-cinemaos",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fimg.hscow.com%2Fmyhls_mps%2F2023_12yue%2FAvengers_Endgam_720P%2Findex_287.m3u8&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fcinemaos.live%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fcinemaos.live%22%2C%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Odeon FHD",
+      "provider": "sourcepack-cinemaos",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fimg.hscow.com%2Fhls_mps%2F3853eb4e5f34e9e98d1ac011e21044ebd55e8e90%2F720%2Findex_287.m3u8&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fcinemaos.live%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fcinemaos.live%22%2C%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Odeon FHD",
+      "provider": "sourcepack-cinemaos",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fimg.fcxmb.com%2Fhls%2Fd80073b0b459f191f0a6d57526e33d76%2F720%2Findex_266.m3u8&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fcinemaos.live%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fcinemaos.live%22%2C%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Odeon FHD",
+      "provider": "sourcepack-cinemaos",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fimg.fcxmb.com%2Fhls_mps%2F27ad9f48a26a2a439a7fe604b036a632%2F720%2Findex_266.m3u8&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fcinemaos.live%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fcinemaos.live%22%2C%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Odeon FHD",
+      "provider": "sourcepack-cinemaos",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fimg.fcxmb.com%2Fhls_mps%2F3853eb4e5f34e9e98d1ac011e21044ebd55e8e90%2F1080%2Findex_266.m3u8&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fcinemaos.live%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fcinemaos.live%22%2C%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Odeon FHD",
+      "provider": "sourcepack-cinemaos",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fimg.hscow.com%2Fhls_mps%2F3853eb4e5f34e9e98d1ac011e21044ebd55e8e90%2F1080%2Findex_287.m3u8&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fcinemaos.live%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fcinemaos.live%22%2C%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Odeon FHD",
+      "provider": "sourcepack-cinemaos",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fimg.fcxmb.com%2Fhls_mps%2F3853eb4e5f34e9e98d1ac011e21044ebd55e8e90%2F480%2Findex_266.m3u8&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fcinemaos.live%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fcinemaos.live%22%2C%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Odeon FHD",
+      "provider": "sourcepack-cinemaos",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fimg.hscow.com%2Fhls_mps%2F3853eb4e5f34e9e98d1ac011e21044ebd55e8e90%2F480%2Findex_287.m3u8&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fcinemaos.live%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fcinemaos.live%22%2C%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Odeon FHD",
+      "provider": "sourcepack-cinemaos",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fsun2.warmsquare.top%2Fr6%2Fma9yIsUHLd1oEUKmveBRD6CL9aSh9fi08J7f9fAYJaJBpCdYD0B-GAdVd7Zg6lACo8F67V8n20Xhl51_593TUkhcd9hFZcoR7LlT9DOAAq3o2AYXY--gNgO5_mT-onQgnpbvFDgjzb-t27IVUfXIkqYX6LKqVunjY8KsyOQMX3zdY-sAnwKKPkF5FfZSl8SRCFH23T459cFCVn7_xi4CZngfBHm1J7Bsyie7kqC0AjEiA1_YMaWbZKrAr4xxb3goDUBCHy_zgd_wE9xP-cZ0uQwYCvU4t_EzIyHyU1QpU5IZqwxwlAf2Obb132seOxwjMpJg4kanhViIpvcp3peNmQ.m3u8%3Fs%3Ds1.1797390113.4.hd8Bjm6ABhhlxakD62h4H1&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fwww.movy.sx%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fwww.movy.sx%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Nimbus Auto HLS",
+      "provider": "sourcepack-movy",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fglendale-plumbing.com%2Fc%2Fv1%2FGgBjECnpf_SLWkbdvvQVpAUixTOGBNVXMCnVwA%2Fmaster.m3u8%3F_v%3D34403446&headers=%7B%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F150.0.0.0+Safari%2F537.36%22%2C%22Referer%22%3A%22https%3A%2F%2Fbcine.ru%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fbcine.ru%22%2C%22X-Forwarded-For%22%3A%22%3A%3A1%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Borealis Auto",
+      "provider": "sourcepack-bcine",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://glendale-plumbing.com/c/v1/GgBjECnpf_SLWkbdvvQVpAUixTOGBNVXMCnVwA/master.m3u8?_v=34403446",
+      "label": "Cobalt Auto",
+      "provider": "sourcepack-cinesrc",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fglendale-plumbing.com%2Fc%2Fv1%2FFgBmc7tPzEftN0HnhnyocyHXPjeTGay_%2Fmaster.m3u8&headers=%7B%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F150.0.0.0+Safari%2F537.36%22%2C%22Referer%22%3A%22https%3A%2F%2Fcine.su%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fcine.su%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Flux Auto",
+      "provider": "sourcepack-pstream",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fpub-15964aa99e424a18929f1fa0521c9cd6.r2.dev%2Fmovies%2F1003596%2F1080p%2Fmaster.m3u8&headers=%7B%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F137.0.0.0+Safari%2F537.36%22%2C%22Referer%22%3A%22https%3A%2F%2F4movie.in%2F%22%2C%22Origin%22%3A%22https%3A%2F%2F4movie.in%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Quadrant 1080p",
+      "provider": "sourcepack-4movies",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://famashi.hybrows.workers.dev/?url=https%3A%2F%2Fm5f-cf.earn-5.workers.dev%2Fhls%2FeyJoIjp7IkNvb2tpZSI6IkVkZ2UtQ2FjaGUtQ29va2llPXVybHByZWZpeD1hSFIwY0hNNkx5OXpZbU5rYmpjdWFHRnJkVzVoZVcxaGRHRjBZUzVqYjIwdlpHRnphQzgxTmpBNE5EVTVNalk1TlRBek9EWXlOVFV5WHpCZk1GODBPREJmYURJMk5WOHpPVFl2OnNpZ249NjYwY2Q0Zjk4ZTI1MzgyZDBkZGY3ZjhmZGU0NGQ3OTU6dD0xNzk3MzYyMDU0IiwiUmVmZXJlciI6Imh0dHBzOi8vYXBpNi5hb25lcm9vbS5jb20vIiwiVXNlci1BZ2VudCI6ImNvbS5jb21tdW5pdHkub25lcm9vbS81MDAyMDA4OCAoTGludXg7IFU7IEFuZHJvaWQgMTM7IGVuX1VTOyBSZWRtaTsgQnVpbGQvVFEzQS4yMzA5MDEuMDAxOyBDcm9uZXQvMTQ1LjAuNzU4Mi4wKSIsIngtbWItdG9rZW4iOiJFZGdlLUNhY2hlLUNvb2tpZT11cmxwcmVmaXg9YUhSMGNITTZMeTl6WW1Oa2JqY3VhR0ZyZFc1aGVXMWhkR0YwWVM1amIyMHZaR0Z6YUM4MU5qQTRORFU1TWpZNU5UQXpPRFl5TlRVeVh6QmZNRjgwT0RCZmFESTJOVjh6T1RZdjpzaWduPTY2MGNkNGY5OGUyNTM4MmQwZGRmN2Y4ZmRlNDRkNzk1OnQ9MTc5NzM2MjA1NCJ9LCJ1IjoiaHR0cHM6Ly9zYmNkbjcuaGFrdW5heW1hdGF0YS5jb20vZGFzaC81NjA4NDU5MjY5NTAzODYyNTUyXzBfMF80ODBfaDI2NV8zOTYvaW5kZXhfd2ViLm1wZCJ9%2Fmaster.m3u8",
+      "label": "Frame 480p",
+      "provider": "sourcepack-framextv",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://crap.hybrows.workers.dev/?url=https%3A%2F%2Fm5f-cf.earn-5.workers.dev%2Fhls%2FeyJoIjp7IkNvb2tpZSI6IkVkZ2UtQ2FjaGUtQ29va2llPXVybHByZWZpeD1hSFIwY0hNNkx5OXpZbU5rYmpjdWFHRnJkVzVoZVcxaGRHRjBZUzVqYjIwdlpHRnphQzgxTmpBNE5EVTVNalk1TlRBek9EWXlOVFV5WHpCZk1GODBPREJmYURJMk5WOHpPVFl2OnNpZ249NjYwY2Q0Zjk4ZTI1MzgyZDBkZGY3ZjhmZGU0NGQ3OTU6dD0xNzk3MzYyMDU0IiwiUmVmZXJlciI6Imh0dHBzOi8vYXBpNi5hb25lcm9vbS5jb20vIiwiVXNlci1BZ2VudCI6ImNvbS5jb21tdW5pdHkub25lcm9vbS81MDAyMDA4OCAoTGludXg7IFU7IEFuZHJvaWQgMTM7IGVuX1VTOyBSZWRtaTsgQnVpbGQvVFEzQS4yMzA5MDEuMDAxOyBDcm9uZXQvMTQ1LjAuNzU4Mi4wKSIsIngtbWItdG9rZW4iOiJFZGdlLUNhY2hlLUNvb2tpZT11cmxwcmVmaXg9YUhSMGNITTZMeTl6WW1Oa2JqY3VhR0ZyZFc1aGVXMWhkR0YwWVM1amIyMHZaR0Z6YUM4MU5qQTRORFU1TWpZNU5UQXpPRFl5TlRVeVh6QmZNRjgwT0RCZmFESTJOVjh6T1RZdjpzaWduPTY2MGNkNGY5OGUyNTM4MmQwZGRmN2Y4ZmRlNDRkNzk1OnQ9MTc5NzM2MjA1NCJ9LCJ1IjoiaHR0cHM6Ly9zYmNkbjcuaGFrdW5heW1hdGF0YS5jb20vZGFzaC81NjA4NDU5MjY5NTAzODYyNTUyXzBfMF80ODBfaDI2NV8zOTYvaW5kZXhfd2ViLm1wZCJ9%2Fmaster.m3u8",
+      "label": "Frame 480p",
+      "provider": "sourcepack-framextv",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fapi.framextv.tech%2Fapi%2Fproxy%3Furl%3Dhttps%253A%252F%252Fm5f-cf.earn-5.workers.dev%252Fhls%252FeyJoIjp7IkNvb2tpZSI6IkVkZ2UtQ2FjaGUtQ29va2llPXVybHByZWZpeD1hSFIwY0hNNkx5OXpZbU5rYmpjdWFHRnJkVzVoZVcxaGRHRjBZUzVqYjIwdlpHRnphQzgxTmpBNE5EVTVNalk1TlRBek9EWXlOVFV5WHpCZk1GODBPREJmYURJMk5WOHpPVFl2OnNpZ249NjYwY2Q0Zjk4ZTI1MzgyZDBkZGY3ZjhmZGU0NGQ3OTU6dD0xNzk3MzYyMDU0IiwiUmVmZXJlciI6Imh0dHBzOi8vYXBpNi5hb25lcm9vbS5jb20vIiwiVXNlci1BZ2VudCI6ImNvbS5jb21tdW5pdHkub25lcm9vbS81MDAyMDA4OCAoTGludXg7IFU7IEFuZHJvaWQgMTM7IGVuX1VTOyBSZWRtaTsgQnVpbGQvVFEzQS4yMzA5MDEuMDAxOyBDcm9uZXQvMTQ1LjAuNzU4Mi4wKSIsIngtbWItdG9rZW4iOiJFZGdlLUNhY2hlLUNvb2tpZT11cmxwcmVmaXg9YUhSMGNITTZMeTl6WW1Oa2JqY3VhR0ZyZFc1aGVXMWhkR0YwWVM1amIyMHZaR0Z6YUM4MU5qQTRORFU1TWpZNU5UQXpPRFl5TlRVeVh6QmZNRjgwT0RCZmFESTJOVjh6T1RZdjpzaWduPTY2MGNkNGY5OGUyNTM4MmQwZGRmN2Y4ZmRlNDRkNzk1OnQ9MTc5NzM2MjA1NCJ9LCJ1IjoiaHR0cHM6Ly9zYmNkbjcuaGFrdW5heW1hdGF0YS5jb20vZGFzaC81NjA4NDU5MjY5NTAzODYyNTUyXzBfMF80ODBfaDI2NV8zOTYvaW5kZXhfd2ViLm1wZCJ9%252Fmaster.m3u8&headers=%7B%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F137.0.0.0+Safari%2F537.36%22%2C%22Referer%22%3A%22https%3A%2F%2Fframextv.cc%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fframextv.cc%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Frame 480p",
+      "provider": "sourcepack-framextv",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fhdhub.thevolecitor.qzz.io%2Fresolve%2Fcj%2Ftmdb%2F1003596%2F1080p.m3u8&headers=%7B%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Harbor Auto",
+      "provider": "sourcepack-hdhub",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fhdhub.thevolecitor.qzz.io%2Fresolve%2Fcj%2Ftmdb%2F1003596%2F720p.m3u8&headers=%7B%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Harbor Auto",
+      "provider": "sourcepack-hdhub",
+      "default": false
+    },
+    {
+      "type": "mp4",
+      "file": "https://cdn.piracy.cloud/mp4-proxy?url=https%3A%2F%2Fbcdnxw.hakunaymatata.com%2Fbt%2F67eaec9c0f76720bd0a5d708df8fb41b.mp4%3Fsign%3Db3d7d482d83bee67031d618d5e7683c8%26t%3D1797367594&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fmzfi.me%2F%22%2C%22Accept%22%3A%22*%2F*%22%2C%22Origin%22%3A%22https%3A%2F%2Fmzfi.me%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Pulse Auto",
+      "provider": "sourcepack-hyper",
+      "default": false
+    },
+    {
+      "type": "mp4",
+      "file": "https://cdn.piracy.cloud/mp4-proxy?url=https%3A%2F%2Fbcdnxw.hakunaymatata.com%2Fconvert-h264%2F24ee47734a729acd78b073231a3be98f.mp4%3Fsign%3Df945ec1b7fe26db7adfbff1e18ffdb11%26t%3D1797364213&headers=%7B%22Referer%22%3A%22https%3A%2F%2Fmzfi.me%2F%22%2C%22Accept%22%3A%22*%2F*%22%2C%22Origin%22%3A%22https%3A%2F%2Fmzfi.me%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Pulse Auto",
+      "provider": "sourcepack-hyper",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fapi.movienerds.online%2Fapi%2Fstream%2Fproxy.m3u8%3Fb64%3DaHR0cHM6Ly9uZWJ1bGEuYnJpZ2h0Njcub25saW5lL2hscy9iYWY4ODc0Yy1iNzQyLTQ0MzQtOWRjNy0xZTEzNDFiMDAwZjUvbWFzdGVyLm0zdTg%26referer%3Dhttps%253A%252F%252Fcinejoy.pk%252F%26audio%3Den&headers=%7B%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F124.0.0.0+Safari%2F537.36%22%2C%22Referer%22%3A%22https%3A%2F%2Fvidrock.net%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fvidrock.net%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Mosaic 1080p FHD",
+      "provider": "sourcepack-movienerds",
+      "default": false
+    },
+    {
+      "type": "mp4",
+      "file": "https://cdn.piracy.cloud/mp4-proxy?url=https%3A%2F%2Fs.torrentio.to%2Fserver%2Fstream%3Fsession%3DTYcxnc6M8zT6pJn-yf68zq0pyKsKJ_CdSROHWVxXeMn30I9ICeHiqdokDF_dg65xwU6FbOE2nVE8-Sn-bnRURl64ActOPRBvj2qN7FpU7cNZe8qR-B8jQRGp_GI25Ka5iS_ma1eh6PftDUYNliyIOJhMomz2gNaoLFvaj1tN4pnTUEdnXoravo9M_Hd3rQuwPHxYPe2fp7EGec14BEQHRVfXeGYh64scxaNuAbjOHZnApNTYbw3jIiBE8mCqbWftIVCVfvmRmReb17y0NniLt9SqT_C5AlTXLhAqfqX1t3mgvcuNGzKZNJSk1HG2BXsaf6zjcVaecdn49KLTpdEeXkN8pYIinn6-6WgXXNUW9n2J5WpfkWBOYiutLDhZFDKCzTHBPFKB6GH6fQWTNRnxtW5dApIhNJNJ4Nl8NY2IZ6nO1d_nPKEQbiZmiyoOL3mvyee7GGBp9YHWACLbL1yOoINTLnCUklbkNMty3qn0upQFruAmGCqYOsi6hQb1GU0arCf45MsO8i9QVdy2JllIfKZsPd0_2tYKDIwpTmd4M8A&headers=%7B%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F157.0.0.0+Safari%2F537.36+Edg%2F157.0.0.0%22%2C%22Referer%22%3A%22https%3A%2F%2Fstream.vidplay.to%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fstream.vidplay.to%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Orbit Auto",
+      "provider": "sourcepack-torrentio",
+      "default": false
+    },
+    {
+      "type": "mp4",
+      "file": "https://cdn.piracy.cloud/mp4-proxy?url=https%3A%2F%2Fvideo-downloads.googleusercontent.com%2FADGPM2nO4fX-e6FJpD_Tg_7czsMbd9OBoK6eMh5NG7NIKutQ2tGZO4x3-2rubeZarUKO6saV3-0Fl6eqGLjIeCDbbJ5yhnxgYrhXpJENmCHmBVIYhcHm8Z56y4MiApbZHWh_yAu80YFAdfjpFsNh287flW7qZHQDnfpehIMXoOiNeP481-m-m_1Cz9W88WDvDVTDzahQxvB2329CeVLVDu6hnRpTq5tpr3O1ODCE5vQIkMk86YJ9oWLH7-D7rGamALQLaSCOLwahO5lQ6ZnoJ4iJNJFgrBpWYg&headers=%7B%22User-Agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F137.0.0.0+Safari%2F537.36%22%2C%22Referer%22%3A%22https%3A%2F%2Fvegamovies.com%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fvegamovies.com%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Voyager 1080p",
+      "provider": "sourcepack-vegamovies",
+      "default": false
+    },
+    {
+      "type": "hls",
+      "file": "https://cdn.piracy.cloud/m3u8-proxy/playlist.m3u8?url=https%3A%2F%2Fsun2.warmsquare.top%2Fr6%2Fma9yIsUHLd1oEUKmveBRD6CL9aSh9fi08J7f9fAYJaJBpCdYD0B-GAdVd7Zg6lACo8F67V8n20Xhl51_593TUkhcd9hFZcoR7LlT9DOAAq3o2AYXY--gNgO5_mT-onQgnpbvFDgjzb-t27IVUfXIkqYX6LKqVunjY8KsyOQMX3zdY-sAnwKKPkF5FfZSl8SRCFH23T459cFCVn7_xi4CZngfBHm1J7Bsyie7kqC0AjEiA1_YMaWbZKrAr4xxb3goDUBCHy_zgd_wE9xP-cZ0uQwYCvU4t_EzIyHyU1QpU5IZqwxwlAf2Obb132seOxwjMpJg4kanhViIpvcp3peNmQ.m3u8%3Fs%3Ds1.1797390111.4.pY-cPzCOspeqJWR7VjuWkI&headers=%7B%22User-Agent%22%3A%22Mozilla%2F5.0+%28Macintosh%3B+Intel+Mac+OS+X+10_15_7%29+AppleWebKit%2F605.1.15+%28KHTML%2C+like+Gecko%29+Version%2F17.0+Safari%2F605.1.15%22%2C%22Referer%22%3A%22https%3A%2F%2Fwww.vidy.st%2F%22%2C%22Origin%22%3A%22https%3A%2F%2Fwww.vidy.st%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Vista Auto HLS",
+      "provider": "sourcepack-vidy",
+      "default": false
+    },
+    {
+      "type": "mp4",
+      "file": "https://cdn.piracy.cloud/mp4-proxy?url=https%3A%2F%2Fwww.youtube.com%2Fembed%2Ff17J3AXVK5w&headers=%7B%22Origin%22%3A%22https%3A%2F%2Fvidout.pages.dev%22%2C%22Referer%22%3A%22https%3A%2F%2Fvidout.pages.dev%22%7D&k=j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW",
+      "label": "Warden Auto",
+      "provider": "sourcepack-watchout",
+      "default": false
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { encodePlayerStreamUrl } from "@/utils/playerUrlCodec";
+import { getWorkerProxyBase } from "@/server/workerProxy";
 
 const REQUEST_TIMEOUT_MS = 35000;
-const DEFAULT_WORKER_PROXY = "https://cdn.piracy.cloud/";
 const VIDRUSH_REFERER = "https://player.vidrush.net/";
 const VIDRUSH_ORIGIN = "https://player.vidrush.net";
 const DI = "Sn00pD0g#L1_X0R_M4st3rK3y!2025";
@@ -26,13 +26,12 @@ const parseReq = (p: URLSearchParams): ParsedReq | null => {
   if (!isDigits(season) || !isDigits(episode)) return null;
   return { type, id, season, episode };
 };
-const getWorkerBase = () => (process.env.PLAYER_PROXY_URL || process.env.NEXT_PUBLIC_PLAYER_PROXY_URL || DEFAULT_WORKER_PROXY).replace(/\/+$/, "");
-const buildWorkerProxy = (url: string, headers: HeaderMap) => {
+const buildWorkerProxy = (workerBase: string, url: string, headers: HeaderMap) => {
   const params = new URLSearchParams({ url, headers: JSON.stringify(headers) });
   const key = process.env.PLAYER_PROXY_WORKER_KEY?.trim();
   if (key) params.set("k", key);
   const endpoint = /\.mp4($|\?)/i.test(url) ? "mp4-proxy" : "m3u8-proxy/playlist.m3u8";
-  return `${getWorkerBase()}/${endpoint}?${params.toString()}`;
+  return `${workerBase}/${endpoint}?${params.toString()}`;
 };
 const fetchWithTimeout = async (url: string, init: RequestInit) => {
   const c = new AbortController();
@@ -85,8 +84,9 @@ export const GET = async (request: NextRequest) => {
   const res = await fetchWithTimeout(buildUrl(req), { cache: "no-store", headers: { Accept: "application/json, */*", Referer: VIDRUSH_REFERER } });
   if (!res?.ok) return NextResponse.json({ error: "No sources found" }, { status: 502 });
   let data: any = await res.json(); if (data?.v === 4 && typeof data?.payload === "string") data = await decryptTulnex(data.payload);
-  const deduped = Array.from(new Map(extractStreams(data).map((s) => [buildWorkerProxy(s.url, s.headers), s])).values());
-  const sources: PlaylistSource[] = deduped.map((s, i) => ({ type: "hls", file: encodePlayerStreamUrl(buildWorkerProxy(s.url, s.headers)), label: "VidLink", provider: "vidlink", default: i === 0 }));
+  const workerBase = await getWorkerProxyBase();
+  const deduped = Array.from(new Map(extractStreams(data).map((s) => [buildWorkerProxy(workerBase, s.url, s.headers), s])).values());
+  const sources: PlaylistSource[] = deduped.map((s, i) => ({ type: "hls", file: encodePlayerStreamUrl(buildWorkerProxy(workerBase, s.url, s.headers)), label: "VidLink", provider: "vidlink", default: i === 0 }));
   if (!sources.length) return NextResponse.json({ error: "No sources found" }, { status: 502 });
   return NextResponse.json({ playlist: [{ sources }] }, { headers: { "cache-control": "no-store, max-age=0" } });
 };

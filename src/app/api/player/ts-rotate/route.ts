@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getWorkerProxyBase } from "@/server/workerProxy";
 
 /**
  * ─── PROXY ROTATION ENDPOINT ─────────────────────────────────────────────────
- * Routes .ts segment requests to CF Workers
+ * Routes .ts segment requests to the current CF Worker batch
  * CF Worker handles per-segment rotation internally via M3U8 rewrite
  */
 
-const DEFAULT_PROXY_WORKER = "https://muddy-grass-267d.piracya.workers.dev/";
+export const dynamic = "force-dynamic";
 
 export const GET = async (request: NextRequest) => {
   const { searchParams } = request.nextUrl;
@@ -22,9 +23,13 @@ export const GET = async (request: NextRequest) => {
     tsUrl = `https://example.com${tsUrl.startsWith('/') ? '' : '/'}${tsUrl}`;
   }
 
-  // Route to default worker (CF Worker M3U8 rewrite already handles rotation)
-  const proxiedUrl = `${DEFAULT_PROXY_WORKER}ts-proxy?url=${encodeURIComponent(tsUrl)}&headers=${encodeURIComponent(JSON.stringify({}))}`;
+  const workerBase = await getWorkerProxyBase();
+  const params = new URLSearchParams({
+    url: tsUrl,
+    headers: searchParams.get("headers") || JSON.stringify({}),
+  });
+  const key = process.env.PLAYER_PROXY_WORKER_KEY?.trim();
+  if (key) params.set("k", key);
 
-  // Redirect to the worker
-  return NextResponse.redirect(proxiedUrl, { status: 307 });
+  return NextResponse.redirect(`${workerBase}/ts-proxy?${params.toString()}`, { status: 307 });
 };

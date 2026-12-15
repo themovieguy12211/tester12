@@ -1,103 +1,1534 @@
+// we all need a shoulder to cry on
+
 export const SOURCES = [
-    // ─── CONFIRMED WORKING ──────────────────────────────────────────────────────
-    { key: 'vidzee', sourceFile: 'vidzee', label: 'Cipher', proxyParam: 'vz', timeout: 25000, jitter: 400, retries: 3, objectArgs: true, skipProxy: true,},
-    { key: 'icefy', sourceFile: 'icefy', label: 'Frostbyte', proxyParam: 'iy', timeout: 25000, jitter: 500, retries: 2, sourcesTimeout: 5000 },
-    { key: 'notorrent', sourceFile: 'notorrent', label: 'Nexus', proxyParam: 'nt', timeout: 25000, jitter: 600, retries: 2,},
-    { key: 'vidapi', sourceFile: 'vidapi', label: 'Atlas', proxyParam: 'va', timeout: 25000, jitter: 500, retries: 2 },
-    // { key: 'streamguide', sourceFile: 'streamguide', label: 'StreamGuide', proxyParam: 'sg', timeout: 25000, jitter: 600, retries: 2, objectArgs: true, skipProxy: true,},
-    { key: 'vidcore', sourceFile: 'vidcore', label: 'Onyx', proxyParam: 'vc', timeout: 25000, jitter: 600, retries: 2, objectArgs: true, skipProxy: true,},
-    { key: 'vidfast', sourceFile: 'vidfast', label: 'Velocity', proxyParam: 'vt', timeout: 25000, jitter: 600, retries: 2, objectArgs: true, skipProxy: true,},
-    { key: 'xpass', sourceFile: 'xpass', label: 'Spectra', proxyParam: 'xp', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    { key: '1embed', sourceFile: '1embed', label: 'Zenith', proxyParam: '1e', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    { key: 'mapple', sourceFile: 'mapple', label: 'Titan', proxyParam: 'mp', timeout: 25000, jitter: 600, retries: 2, objectArgs: true, skipProxy: true,},
-    { key: 'opstream', sourceFile: 'opstream', label: 'Prism', proxyParam: 'op', timeout: 20000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    { key: 'vidbolt', sourceFile: 'vidbolt', label: 'Bolt', proxyParam: 'vb', timeout: 25000, jitter: 600, retries: 2, objectArgs: true, skipProxy: true,},
-    { key: 'vidrift', sourceFile: 'vidrift', label: 'Rift', proxyParam: 'vd', timeout: 20000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    { key: 'vidup', sourceFile: 'vidup', label: 'Pinnacle', proxyParam: 'vu', timeout: 25000, jitter: 600, retries: 2, objectArgs: true, skipProxy: true,},
 
-    // ─── NEW (from SDK) ─────────────────────────────────────────────────────────
-    { key: 'rivestream', sourceFile: 'rivestream', label: 'Cascade', proxyParam: 'rs', timeout: 25000, jitter: 500, retries: 2, objectArgs: true },
-    { key: 'frame', sourceFile: 'frame', label: 'Horizon', proxyParam: 'fr', timeout: 25000, jitter: 500, retries: 2, objectArgs: true },
-    { key: 'peestream', sourceFile: 'peestream', label: 'Surge', proxyParam: 'pe', timeout: 25000, jitter: 600, retries: 2, objectArgs: true },
-    { key: 'pstream', sourceFile: 'pstream', label: 'Flux', proxyParam: 'pl', timeout: 25000, jitter: 500, retries: 2, objectArgs: true },
-    { key: 'nova', sourceFile: 'nova', label: 'Pulsar', proxyParam: 'nv', timeout: 25000, jitter: 500, retries: 2, objectArgs: true },
-    { key: 'vidvault', sourceFile: 'vidvault', label: 'Stronghold', proxyParam: 'vv', timeout: 25000, jitter: 600, retries: 2, objectArgs: true },
-    { key: 'lmscript', sourceFile: 'lmscript', label: 'Codex', proxyParam: 'lx', timeout: 25000, jitter: 500, retries: 2, objectArgs: true },
-    { key: 'luna-sub', sourceFile: 'luna', label: 'Celestial', proxyParam: 'lu', timeout: 25000, jitter: 500, retries: 2, objectArgs: true },
-    { key: 'anihq', sourceFile: 'anihq', label: 'Sakura', proxyParam: 'aq', timeout: 25000, jitter: 500, retries: 2, objectArgs: true },
+    {
+        key: '02movie',
+        objectArgs: true,
+        label: '02Movie',
+        sourceFile: '02movie',
+        proxyParam: '02m',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /02movie\.com/i,
+            headers: {
+                Referer: 'https://02movie.com/',
+                Origin: 'https://02movie.com',
+            },
+        }],
+    },
 
-    // ─── NEW SDK SOURCES (added — streaming only) ───────────────────────────────
-    { key: 'bcine', sourceFile: 'bcine', label: 'Bcine', proxyParam: 'bc', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, cdnHeaders: [{ pattern: /1embed\.cc|videasy\.to/i, headers: { Referer: 'https://bcine.ru/', Origin: 'https://bcine.ru' } }], },
-    { key: 'cinesrc', sourceFile: 'cinesrc', label: 'CineSrc', proxyParam: 'csr', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true, cdnHeaders: [{ pattern: /glendale-plumbing\.com|1embed\.cc|bright\d+\.online/i, headers: { Referer: 'https://cinesrc.st/', Origin: 'https://cinesrc.st' } }], },
-    { key: 'cinejoy', sourceFile: 'cinejoy', label: 'Cinejoy', proxyParam: 'cj', timeout: 20000, jitter: 500, retries: 1, objectArgs: true, skipProxy: true, },
-    { key: 'movienight', sourceFile: 'movienight', label: 'MovieNight', proxyParam: 'mn', timeout: 20000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true, cdnHeaders: [{ pattern: /movienig\.ht/i, headers: { Referer: 'https://movienig.ht/', Origin: 'https://movienig.ht' } }], },
-    { key: 'movy', sourceFile: 'movy', label: 'Movy', proxyParam: 'mv', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true, cdnHeaders: [{ pattern: /wecollege\.net|movy\.bz/i, headers: { Referer: 'https://www.movy.bz/', Origin: 'https://www.movy.bz' } }], },
-    { key: 'streamaggregator', sourceFile: 'streamaggregator', label: 'StreamAggregator', proxyParam: 'sa', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true, cdnHeaders: [{ pattern: /streamaggregator\.in/i, headers: { Referer: 'https://streamaggregator.in/', Origin: 'https://streamaggregator.in' } }], },
-    { key: 'vidgod', sourceFile: 'vidgod', label: 'VidGod', proxyParam: 'vg', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true, },
-    { key: 'vuflix', sourceFile: 'vuflix', label: 'Vuflix', proxyParam: 'vfx', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true, cdnHeaders: [{ pattern: /vuflix\.co/i, headers: { Referer: 'https://vuflix.co/', Origin: 'https://vuflix.co' } }], },
+    {
+        key: '3eyedraven',
+        objectArgs: true,
+        label: '3eyedraven',
+        sourceFile: '3eyedraven',
+        proxyParam: '3er',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: false,
+        cdnHeaders: [{
+            pattern: /3eyedraven\.watch/i,
+            headers: {
+                Referer: 'https://3eyedraven.watch/',
+                Origin: 'https://3eyedraven.watch',
+            },
+        }],
+    },
 
-    // ─── DISABLED (unconfirmed) ─────────────────────────────────────────────────
-    // { key: 'vidlink', sourceFile: 'vidlink', label: 'Sentinel', proxyParam: 'vl', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'meowtv', sourceFile: 'meowtv', label: 'Luminox', proxyParam: 'mt', timeout: 25000, jitter: 500, retries: 2,},
-    // { key: 'flixhq', sourceFile: 'flixhq', label: 'Praetor', proxyParam: 'fq', timeout: 25000, jitter: 600, retries: 2,},
-    // { key: 'cinesu', sourceFile: 'cinesu', label: 'Solaris', proxyParam: 'cs', timeout: 15000, jitter: 500, retries: 2,},
-    // { key: 'momlover-nova', sourceFile: 'momlover', label: 'NovaStream', proxyParam: 'ns', timeout: 30000, jitter: 500, retries: 1, multiBase: true, bases: ['tulnex1'],},
-    // { key: 'momlover-vault', sourceFile: 'momlover', label: 'VaultFlix', proxyParam: 'vl', timeout: 30000, jitter: 600, retries: 1, multiBase: true, bases: ['moviebox'] },
-    // { key: 'momlover-wave', sourceFile: 'momlover', label: 'CineWave', proxyParam: 'cw', timeout: 30000, jitter: 700, retries: 1, multiBase: true, bases: ['fabric'] },
-    // { key: 'momlover-thorn', sourceFile: 'momlover', label: 'Thorn', proxyParam: 'th', timeout: 30000, jitter: 800, retries: 1, multiBase: true, bases: ['flax'] },
-    // { key: 'momlover-neo', sourceFile: 'momlover', label: 'NeoFlix', proxyParam: 'nf', timeout: 30000, jitter: 900, retries: 1, multiBase: true, bases: ['flix'] },
-    // { key: 'momlover-forge', sourceFile: 'momlover', label: 'ForgeCast', proxyParam: 'fg', timeout: 30000, jitter: 1000, retries: 1, multiBase: true, bases: ['ngflix'] },
-    // { key: 'aether', sourceFile: 'aether', label: 'Aether', proxyParam: 'ae', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'vidrock', sourceFile: 'vidrock', label: 'Obsidian', proxyParam: 'vr', timeout: 20000, jitter: 800, retries: 3, objectArgs: true, skipProxy: true,},
-    // { key: 'vidsrc', sourceFile: 'vidsrc', label: 'Phantom', proxyParam: 'vs', timeout: 25000, jitter: 700, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'vixsrc', sourceFile: 'vixsrc', label: 'Meridian', proxyParam: 'vx', timeout: 20000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'videasy', sourceFile: 'videasy', label: 'Crystal', proxyParam: 'vy', timeout: 20000, jitter: 900, retries: 3, objectArgs: true, skipProxy: true,},
-    // { key: 'streammafia', sourceFile: 'streammafia', label: 'Syndicate', proxyParam: 'sm', timeout: 25000, jitter: 600, retries: 2,},
-    // { key: '02movie', sourceFile: '02movie', label: 'Forge', proxyParam: 'zm', timeout: 35000, jitter: 600, retries: 1 },
-    // { key: 'moviebox', sourceFile: 'moviebox', label: 'Vault', proxyParam: 'mb', timeout: 25000, jitter: 500, retries: 2, sourcesTimeout: 8000 },
-    // { key: 'vidnest', sourceFile: 'vidnest', label: 'Haven', proxyParam: 'vn', timeout: 20000, jitter: 600, retries: 3, objectArgs: true, skipProxy: true,},
-    // { key: 'popr', sourceFile: 'popr', label: 'Spark', proxyParam: 'pp', timeout: 20000, jitter: 600, retries: 2,},
-    // { key: 'cinezo', sourceFile: 'cinezo', label: 'Relay', proxyParam: 'cz', timeout: 25000, jitter: 500, retries: 2,},
-    // { key: 'vidfun', sourceFile: 'vidfun', label: 'Plasma', proxyParam: 'vf', timeout: 30000, jitter: 500, retries: 2,},
-    // { key: 'fsharetv', sourceFile: 'fsharetv', label: 'Horizon', proxyParam: 'fs', timeout: 30000, jitter: 600, retries: 2 },
-    // { key: 'fsonic', sourceFile: 'fsonic', label: 'Thunder', proxyParam: 'fn', timeout: 35000, jitter: 600, retries: 1 },
-    // { key: 'flaxmovies', sourceFile: 'flaxmovies', label: 'Vortex', proxyParam: 'fm', timeout: 15000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'flixtrz', sourceFile: 'flixtrz', label: 'Radiant', proxyParam: 'fz', timeout: 25000, jitter: 600, retries: 2 },
-    // { key: 'lookmovie', sourceFile: 'lookmovie', label: 'Vertex', proxyParam: 'lm', timeout: 30000, jitter: 700, retries: 2 },
-    // { key: 'miruro', sourceFile: 'miruro', label: 'Quasar', proxyParam: 'mr', timeout: 25000, jitter: 500, retries: 2,},
-    // { key: 'movsrc', sourceFile: 'movsrc', label: 'Surge', proxyParam: 'ms', timeout: 15000, jitter: 500, retries: 2,},
-    // { key: 'peachify', sourceFile: 'peachify', label: 'Apex', proxyParam: 'pf', timeout: 25000, jitter: 600, retries: 2,},
-    // { key: 'toustream', sourceFile: 'toustream', label: 'Torrent', proxyParam: 'ts', timeout: 25000, jitter: 700, retries: 2,},
-    // { key: 'tryembed', sourceFile: 'tryembed', label: 'Pulse', proxyParam: 'te', timeout: 25000, jitter: 600, retries: 2,},
-    // { key: 'vapor', sourceFile: 'vapor', label: 'Eclipse', proxyParam: 'vp', timeout: 15000, jitter: 500, retries: 2 },
-    // { key: 'vidify', sourceFile: 'vidify', label: 'Nova', proxyParam: 'vi', timeout: 20000, jitter: 700, retries: 2,},
-    // { key: 'streamvault', sourceFile: 'streamvault', label: 'StreamVault', proxyParam: 'sv', timeout: 20000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'movieboxonline', sourceFile: 'movieboxonline', label: 'MovieBox', proxyParam: 'mo', timeout: 15000, jitter: 500, retries: 2,},
-    // { key: 'moviebite', sourceFile: 'moviebite', label: 'Orbit', proxyParam: 'bt', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'animehub', sourceFile: 'animehub', label: 'Echo', proxyParam: 'ah', timeout: 25000, jitter: 500, retries: 2, objectArgs: true,},
-    // { key: 'kiroku-sub', sourceFile: 'kiroku', label: 'Arcadia Sub', proxyParam: 'ks', timeout: 25000, jitter: 300, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'kiroku-dub', sourceFile: 'kiroku', label: 'Arcadia Dub', proxyParam: 'kd', timeout: 25000, jitter: 300, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'lordflix', sourceFile: 'lordflix', label: 'Crown', proxyParam: 'lf', timeout: 25000, jitter: 600, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'dahmermovies', sourceFile: 'dahmermovies', label: 'DahmerMovies', proxyParam: 'dm', timeout: 25000, jitter: 600, retries: 2,},
-    // { key: '4khdhub', sourceFile: '4khdhub', label: '4KHDHub', proxyParam: '4k', timeout: 30000, jitter: 700, retries: 2,},
-    // { key: '123anime', sourceFile: '123anime', label: 'Echo123', proxyParam: '1a', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'anineko', sourceFile: 'anineko', label: 'Neko', proxyParam: 'an', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'anipm', sourceFile: 'anipm', label: 'AniPM', proxyParam: 'ap', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'biavox', sourceFile: 'biavox', label: 'Biavox', proxyParam: 'bv', timeout: 20000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'dulo', sourceFile: 'dulo', label: 'Dulo', proxyParam: 'dl', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'fsonline', sourceFile: 'fsonline', label: 'FSOnline', proxyParam: 'fo', timeout: 25000, jitter: 600, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'goated', sourceFile: 'goated', label: 'Goated', proxyParam: 'go', timeout: 20000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'hexa', sourceFile: 'hexa', label: 'Hexa', proxyParam: 'hx', timeout: 20000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'kisskh', sourceFile: 'kisskh', label: 'KissKH', proxyParam: 'kk', timeout: 25000, jitter: 600, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'nekowatch', sourceFile: 'nekowatch', label: 'NekoWatch', proxyParam: 'nw', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'netmirror', sourceFile: 'netmirror', label: 'NetMirror', proxyParam: 'nm', timeout: 30000, jitter: 700, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'purstream', sourceFile: 'purstream', label: 'PurStream', proxyParam: 'ps', timeout: 20000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'spencerdevs', sourceFile: 'spencerdevs', label: 'Spencer', proxyParam: 'sd', timeout: 25000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'vidsync', sourceFile: 'vidsync', label: 'VidSync', proxyParam: 'vy2', timeout: 25000, jitter: 600, retries: 2, objectArgs: true, skipProxy: true,},
-    // { key: 'xyra', sourceFile: 'xyra', label: 'Xyra', proxyParam: 'xy', timeout: 20000, jitter: 500, retries: 2, objectArgs: true, skipProxy: true,},
+    {
+        key: '4khdhub',
+        objectArgs: true,
+        label: '4KHDHub',
+        sourceFile: '4khdhub',
+        proxyParam: '4kh',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /4khdhub\.click|hubcloud\.mov|hubcloud\.cx/i,
+            headers: {
+                Referer: 'https://4khdhub.click/',
+                Origin: 'https://4khdhub.click',
+            },
+        }],
+    },
+
+    {
+        key: '4movies',
+        objectArgs: true,
+        label: '4Movies',
+        sourceFile: '4movies',
+        proxyParam: '4m',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /4movie\.in|aapanel\.devcorp\.me/i,
+            headers: {
+                Referer: 'https://4movie.in/',
+                Origin: 'https://4movie.in',
+            },
+        }],
+    },
+
+    {
+        key: '111477',
+        objectArgs: true,
+        label: '111477',
+        sourceFile: '111477',
+        proxyParam: 'a11',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /111477\.xyz/i,
+            headers: {
+                Referer: 'https://st.111477.xyz/',
+                Origin: 'https://st.111477.xyz',
+            },
+        }],
+    },
+
+    {
+        key: 'aether',
+        objectArgs: true,
+        label: 'Aether',
+        sourceFile: 'aether',
+        proxyParam: 'aet',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /raccoonunbutteredbagel\.zip|1x2\.space|kaxate\.fun|mechanicalserenity\.xyz|reelvault\.click|visionaryfounderslab\.site|goldenkite\.top|aether\.ist/i,
+            headers: {
+                Referer: 'https://aether.st/',
+                Origin: 'https://aether.st',
+            },
+        }],
+    },
+
+    {
+        key: 'anikoto',
+        objectArgs: true,
+        label: 'Anikoto',
+        sourceFile: 'anikoto',
+        proxyParam: 'ako',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /megaplay\.buzz|shiora\.top|nexabloom\.top/i,
+            headers: {
+                Referer: 'https://megaplay.buzz/',
+                Origin: 'https://megaplay.buzz',
+            },
+        }],
+    },
+
+    {
+        key: 'animeparadise',
+        objectArgs: true,
+        label: 'AnimeParadise',
+        sourceFile: 'animeparadise',
+        proxyParam: 'ap',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: false,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /animeparadise\.moe/i,
+            headers: {
+                Referer: 'https://animeparadise.moe/',
+                Origin: 'https://animeparadise.moe',
+            },
+        }],
+    },
+
+    {
+        key: 'anizone',
+        objectArgs: true,
+        label: 'AniZone',
+        sourceFile: 'anizone',
+        proxyParam: 'anz',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /anizone\.to/i,
+            headers: {
+                Referer: 'https://anizone.to/',
+                Origin: 'https://anizone.to',
+            },
+        }],
+    },
+
+    {
+        key: 'anthra',
+        objectArgs: true,
+        label: 'Anthra',
+        sourceFile: 'anthra',
+        proxyParam: 'ant',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /anthra\.to|shegu\.net|streamflix\.one/i,
+            headers: {
+                Referer: 'https://player.anthra.to/',
+                Origin: 'https://player.anthra.to',
+            },
+        }],
+    },
+
+    {
+        key: 'anilight',
+        objectArgs: true,
+        label: 'AniLight',
+        sourceFile: 'anilight',
+        proxyParam: 'anl',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /anilight\.live/i,
+            headers: {
+                Referer: 'https://anilight.live/',
+                Origin: 'https://anilight.live',
+            },
+        }],
+    },
+
+    {
+        key: 'anv',
+        objectArgs: true,
+        label: 'ANV',
+        sourceFile: 'anv',
+        proxyParam: 'anv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /anv\.to/i,
+            headers: {
+                Referer: 'https://anv.to/',
+                Origin: 'https://anv.to',
+            },
+        }],
+    },
+
+    {
+        key: 'arc018',
+        objectArgs: true,
+        label: 'Arc018',
+        sourceFile: 'arc018',
+        proxyParam: 'arc',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /vmptp\.online|vmpx\.online|kaembed\.net|vidmoly\.me|arc018\.stream/i,
+            headers: {
+                Referer: 'https://kaembed.net/',
+                Origin: 'https://kaembed.net',
+            },
+        }],
+    },
+
+    {
+        key: 'bikiniflix',
+        objectArgs: true,
+        label: 'BikiniFlix',
+        sourceFile: 'bikiniflix',
+        proxyParam: 'bkf',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: false,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /bikiniflix\.xyz/i,
+            headers: {
+                Referer: 'https://bikiniflix.xyz/',
+                Origin: 'https://bikiniflix.xyz',
+            },
+        }],
+    },
+
+    {
+        key: 'bmovies',
+        objectArgs: true,
+        label: 'bMovies',
+        sourceFile: 'bmovies',
+        proxyParam: 'bmv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /movies\.banime\.top|hakunaymatata\.com/i,
+            headers: {
+                Referer: 'https://movies.banime.top/',
+                Origin: 'https://movies.banime.top',
+            },
+        }],
+    },
+
+    {
+        key: 'braflix',
+        objectArgs: true,
+        label: 'Braflix',
+        sourceFile: 'braflix',
+        proxyParam: 'bf',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /braflix\.dev/i,
+            headers: {
+                Referer: 'https://braflix.dev/',
+                Origin: 'https://braflix.dev',
+            },
+        }],
+    },
+
+    {
+        key: 'castle',
+        objectArgs: true,
+        label: 'Castle',
+        sourceFile: 'castle',
+        proxyParam: 'cst',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /hlowb\.com|hscow\.com/i,
+            headers: {
+                Referer: 'https://api.hlowb.com/',
+                Origin: 'https://api.hlowb.com',
+            },
+        }],
+    },
+
+    {
+        key: 'chillflix',
+        objectArgs: true,
+        label: 'ChillFlix',
+        sourceFile: 'chillflix',
+        proxyParam: 'cf',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /chillflix\.pw|chillflix\.lol|nextgencloudfabric\.com/i,
+            headers: {
+                Referer: 'https://www.chillflix.pw/',
+                Origin: 'https://www.chillflix.pw',
+            },
+        }],
+    },
+
+    {
+        key: 'cinejoy',
+        objectArgs: true,
+        label: 'Cinejoy',
+        sourceFile: 'cinejoy',
+        proxyParam: 'cj',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /cinejoy\.pk|wing\.st/i,
+            headers: {
+                Referer: 'https://cinejoy.pk/',
+                Origin: 'https://cinejoy.pk',
+            },
+        }],
+    },
+
+    {
+        key: 'cinemaos',
+        objectArgs: true,
+        label: 'CinemaOS',
+        sourceFile: 'cinemaos',
+        proxyParam: 'cos',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /cinemaos\.live/i,
+            headers: {
+                Referer: 'https://cinemaos.live/',
+                Origin: 'https://cinemaos.live',
+            },
+        }],
+    },
+
+    {
+        key: 'cinezo',
+        objectArgs: true,
+        label: 'Cinezo',
+        sourceFile: 'cinezo',
+        proxyParam: 'cz',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /flikhub\.net|punkflix\.net|cinezo\.live/i,
+            headers: {
+                Referer: 'https://player.cinezo.live/',
+                Origin: 'https://player.cinezo.live',
+            },
+        }],
+    },
+
+    {
+        key: 'cno',
+        objectArgs: true,
+        label: 'Cno',
+        sourceFile: 'cno',
+        proxyParam: 'cno',
+        timeout: 25000,
+        jitter: 300,
+        retries: 1,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /beta\.cno\.to/i,
+            headers: {
+                Referer: 'https://beta.cno.to/',
+                Origin: 'https://beta.cno.to',
+            },
+        }, {
+            pattern: /cno\.to/i,
+            headers: {
+                Referer: 'https://cno.to/',
+                Origin: 'https://cno.to',
+            },
+        }, {
+            pattern: /dexter\.pw/i,
+            headers: {
+                Referer: 'https://dexter.pw/',
+                Origin: 'https://dexter.pw',
+            },
+        }],
+    },
+
+    {
+        key: 'cyneva',
+        objectArgs: true,
+        label: 'Cyneva',
+        sourceFile: 'cyneva',
+        proxyParam: 'cyn',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /cyneva\.space|cursed\.st|daoban\.lol|bright67\.online|lightspeed\.st|planetaryodyssey\.xyz|phim1280\.tv|hakunaymatata\.com/i,
+            headers: {
+                Referer: 'https://cyneva.space/',
+                Origin: 'https://cyneva.space',
+            },
+        }],
+    },
+
+    {
+        key: 'fmovies4u',
+        objectArgs: true,
+        label: 'Fmovies4U',
+        sourceFile: 'fmovies4u',
+        proxyParam: 'fm4u',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /fmfau\.com/i,
+            headers: {
+                Referer: 'https://fmfau.com/',
+                Origin: 'https://fmfau.com',
+            },
+        }],
+    },
+
+    {
+        key: 'framextv',
+        objectArgs: true,
+        label: 'FrameXTV',
+        sourceFile: 'framextv',
+        proxyParam: 'fxt',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /framextv\.cc|framextv\.tech|dragonballzfans\.xyz|streamos\.top|workers\.dev|films365\.org/i,
+            headers: {
+                Referer: 'https://framextv.cc/',
+                Origin: 'https://framextv.cc',
+            },
+        }],
+    },
+
+    {
+        key: 'fsonline',
+        objectArgs: true,
+        label: 'FSOnline',
+        sourceFile: 'fsonline',
+        proxyParam: 'fo',
+        timeout: 20000,
+        retries: 1,
+        jitter: 0,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /vmpx\.online|fsonline\.app/i,
+            headers: {
+                Referer: 'https://player.fsonline.app/',
+                Origin: 'https://player.fsonline.app',
+            },
+        }],
+    },
+
+    {
+        key: 'fusionmovies',
+        objectArgs: true,
+        label: 'FusionMovies',
+        sourceFile: 'fusionmovies',
+        proxyParam: 'fmv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /loadshare\.org/i,
+            headers: {
+                Referer: 'https://www4.fusionmovies.to/',
+                Origin: 'https://www4.fusionmovies.to',
+            },
+        }],
+    },
+
+    {
+        key: 'hdhub',
+        objectArgs: true,
+        label: 'HDHub',
+        sourceFile: 'hdhub',
+        proxyParam: 'hdh',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /hdhub\.thevolecitor\.qzz\.io/i,
+            headers: {
+                Referer: 'https://hdhub.thevolecitor.qzz.io/',
+                Origin: 'https://hdhub.thevolecitor.qzz.io',
+            },
+        }],
+    },
+
+    {
+        key: 'hdplay4u',
+        objectArgs: true,
+        label: 'HDPlay4u',
+        sourceFile: 'hdplay4u',
+        proxyParam: 'hp4u',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /hdplay4u\.tv|furiosamedia\.vip/i,
+            headers: {
+                Referer: 'https://hdplay4u.tv/',
+                Origin: 'https://hdplay4u.tv',
+            },
+        }],
+    },
+
+    {
+        key: 'hicine',
+        objectArgs: true,
+        label: 'Hicine',
+        sourceFile: 'hicine',
+        proxyParam: 'hc',
+        timeout: 30000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /hicine\.sbs|grekot\.workers\.dev|yolku\.workers\.dev|vcloud\.beer/i,
+            headers: {
+                Referer: 'https://api.hicine.sbs/',
+                Origin: 'https://api.hicine.sbs',
+            },
+        }],
+    },
+
+    {
+        key: 'hexa',
+        objectArgs: true,
+        label: 'Hexa',
+        sourceFile: 'hexa',
+        proxyParam: 'hx',
+        timeout: 30000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /hexa\.su|flixer\.su/i,
+            headers: {
+                Referer: 'https://hexa.su/',
+                Origin: 'https://hexa.su',
+            },
+        }],
+    },
+
+    {
+        key: 'kickassanime',
+        objectArgs: true,
+        label: 'KickAssAnime',
+        sourceFile: 'kickassanime',
+        proxyParam: 'kaa',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /krussdomi\.com/i,
+            headers: {
+                Referer: 'https://kaa.lt/',
+                Origin: 'https://kaa.lt',
+            },
+        }],
+    },
+
+    {
+        key: 'hyper',
+        objectArgs: true,
+        label: 'Hyper',
+        sourceFile: 'hyper',
+        proxyParam: 'hyp',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /hakunaymatata\.com/i,
+            headers: {
+                Referer: 'https://mzfi.me/',
+                Origin: 'https://mzfi.me',
+            },
+        }],
+    },
+
+    {
+        key: 'kisskh',
+        objectArgs: true,
+        label: 'KissKH',
+        sourceFile: 'kisskh',
+        proxyParam: 'kk',
+        timeout: 30000,
+        jitter: 500,
+        retries: 1,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /cdnvideo11\.shop|kisskh\.do/i,
+            headers: {
+                Referer: 'https://kisskh.do/',
+                Origin: 'https://kisskh.do',
+            },
+        }],
+    },
+
+    {
+        key: 'lemovie',
+        objectArgs: true,
+        label: 'LEMovie',
+        sourceFile: 'lemovie',
+        proxyParam: 'lem',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /lemovie\.site/i,
+            headers: {
+                Referer: 'https://embed.lemovie.site/',
+                Origin: 'https://embed.lemovie.site',
+            },
+        }],
+    },
+
+    {
+        key: 'levidia',
+        objectArgs: true,
+        label: 'LeVidia',
+        sourceFile: 'levidia',
+        proxyParam: 'lv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /wootly\.ch|nebula\.to|jabroni\.mov|levidia\.ch/i,
+            headers: {
+                Referer: 'https://web.wootly.ch/',
+                Origin: 'https://web.wootly.ch',
+            },
+        }],
+    },
+
+    {
+        key: 'lime',
+        objectArgs: true,
+        label: 'Lime',
+        sourceFile: 'lime',
+        proxyParam: 'lm2',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /lime\.sarl|scrapethisalldaystillwontfixyourtrashysite\.lol/i,
+            headers: {
+                Referer: 'https://lime.sarl/',
+                Origin: 'https://lime.sarl',
+            },
+        }],
+    },
+
+    {
+        key: 'lmscript',
+        objectArgs: true,
+        label: 'LMScript',
+        sourceFile: 'lmscript',
+        proxyParam: 'lmsc',
+        timeout: 20000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /cavagathens\.shop|lmscript\.xyz/i,
+            headers: {
+                Referer: 'https://lookmovie2.to/',
+                Origin: 'https://lookmovie2.to',
+            },
+        }],
+    },
+
+    {
+        key: 'lookmovie',
+        objectArgs: true,
+        label: 'LookMovie',
+        sourceFile: 'lookmovie',
+        proxyParam: 'lm',
+        timeout: 20000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        verifyHeaders: {
+            'Accept-Language': 'en-US,en;q=0.9',
+        },
+        cdnHeaders: [{
+            pattern: /cavagathens\.shop|lookmovie2\.to|lookmovie\.foundation/i,
+            headers: {
+                Referer: 'https://www.lookmovie2.to/',
+                Origin: 'https://www.lookmovie2.to',
+            },
+        }],
+    },
+
+    {
+        key: 'meowtv',
+        objectArgs: true,
+        label: 'MeowTV',
+        sourceFile: 'meowtv',
+        proxyParam: 'mtv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /meowtv\.ru/i,
+            headers: {
+                Referer: 'https://meowtv.ru/',
+                Origin: 'https://meowtv.ru',
+            },
+        }],
+    },
+
+    {
+        key: 'movenerds',
+        objectArgs: true,
+        label: 'MoverNerds',
+        sourceFile: 'movenerds',
+        proxyParam: 'mnr',
+        timeout: 30000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /movenerds\.space/i,
+            headers: {
+                Referer: 'https://movenerds.space/',
+                Origin: 'https://movenerds.space',
+            },
+        }],
+    },
+
+    {
+        key: 'movienerds',
+        objectArgs: true,
+        label: 'MovieNerds',
+        sourceFile: 'movienerds',
+        proxyParam: 'mvi',
+        timeout: 35000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /movienerds\.online|planetaryodyssey\.xyz|fcxmb\.com/i,
+            headers: {
+                Referer: 'https://vidrock.net/',
+                Origin: 'https://vidrock.net',
+            },
+        }],
+    },
+
+    {
+        key: 'movy',
+        objectArgs: true,
+        label: 'Movy',
+        sourceFile: 'movy',
+        proxyParam: 'mv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /wecollege\.net|movy\.sx|goldenkite\.top/i,
+            headers: {
+                Referer: 'https://www.movy.sx/',
+                Origin: 'https://www.movy.sx',
+            },
+        }],
+    },
+
+    {
+        key: 'mynimeku',
+        objectArgs: true,
+        label: 'Mynimeku',
+        sourceFile: 'mynimeku',
+        proxyParam: 'mnk',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /mydriveku\.my\.id|mynimeku\.com/i,
+            headers: {
+                Referer: 'https://www.mynimeku.com/',
+                Origin: 'https://www.mynimeku.com',
+            },
+        }],
+    },
+
+    {
+        key: 'netmirror',
+        objectArgs: true,
+        label: 'NetMirror',
+        sourceFile: 'netmirror',
+        proxyParam: 'nm',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /hakunaymatata\.com|mzfi\.me|netmirror\.gold/i,
+            headers: {
+                Referer: 'https://mzfi.me/',
+                Origin: 'https://mzfi.me',
+            },
+        }],
+    },
+
+    {
+        key: 'netplayz',
+        objectArgs: true,
+        label: 'NetPlayz',
+        sourceFile: 'netplayz',
+        proxyParam: 'npz',
+        timeout: 30000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /fcxmb\.com|hscow\.com/i,
+            headers: {
+                Referer: 'https://netplayz.icu/',
+                Origin: 'https://netplayz.icu',
+            },
+        }],
+    },
+
+    {
+        key: 'pengu',
+        objectArgs: true,
+        label: 'Pengu',
+        sourceFile: 'pengu',
+        proxyParam: 'pg',
+        timeout: 25000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+        disabled: false,
+    },
+
+    {
+        key: 'play4u',
+        objectArgs: true,
+        label: 'Play4u',
+        sourceFile: 'play4u',
+        proxyParam: 'p4u',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /play4u\.org/i,
+            headers: {
+                Referer: 'https://play4u.org/',
+                Origin: 'https://play4u.org',
+            },
+        }],
+    },
+
+    {
+        key: 'purstream',
+        objectArgs: true,
+        sourceFile: 'purstream',
+        label: 'Purstream',
+        proxyParam: 'ps',
+        timeout: 20000,
+        jitter: 500,
+        retries: 2,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /purstream\.ad|finepulfe\.xyz/i,
+            headers: {
+                Referer: 'https://purstream.ad/',
+                Origin: 'https://purstream.ad',
+            },
+        }],
+    },
+
+    {
+        key: 'reanime',
+        objectArgs: true,
+        label: 'ReAnime',
+        sourceFile: 'reanime',
+        proxyParam: 'rea',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /flixcloud\.cc/i,
+            headers: {
+                Referer: 'https://flixcloud.cc/',
+                Origin: 'https://flixcloud.cc',
+            },
+        }],
+    },
+
+    {
+        key: 'rivestream',
+        objectArgs: true,
+        label: 'RiveStream',
+        sourceFile: 'rivestream',
+        proxyParam: 'rs',
+        timeout: 30000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /rivestream\.app|corsflix\.net|hakunaymatata\.com|rousav\.tech/i,
+            headers: {
+                Referer: 'https://www.rivestream.app/',
+                Origin: 'https://www.rivestream.app',
+            },
+        }],
+    },
+
+    {
+        key: 'showbox',
+        objectArgs: true,
+        label: 'FEB',
+        sourceFile: 'showbox',
+        proxyParam: 'sbx',
+        timeout: 30000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /febbox\.com|showbox\.media|shegu\.net/i,
+            headers: {
+                Referer: 'https://www.febbox.com/',
+                Origin: 'https://www.febbox.com',
+            },
+        }],
+    },
+
+    {
+        key: 'stardusty',
+        objectArgs: true,
+        label: 'Stardusty',
+        sourceFile: 'stardusty',
+        proxyParam: 'std',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /stardusty\.net|hscow\.com|fcxmb\.com|planetaryodyssey\.xyz/i,
+            headers: {
+                Referer: 'https://stardusty.net/',
+                Origin: 'https://stardusty.net',
+            },
+        }],
+    },
+
+    {
+        key: 'streamrip',
+        objectArgs: true,
+        label: 'Streamrip',
+        sourceFile: 'streamrip',
+        proxyParam: 'srip',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /streamrip\.fun/i,
+            headers: {
+                Referer: 'https://streamrip.fun/',
+                Origin: 'https://streamrip.fun',
+            },
+        }],
+    },
+
+    {
+        key: 'subsl',
+        objectArgs: true,
+        label: 'SubSL',
+        sourceFile: 'subsl',
+        proxyParam: 'sbl',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /subsl\.top|fbcdn\.net|trycloudflare\.com/i,
+            headers: {
+                Referer: 'https://subsl.top/',
+                Origin: 'https://subsl.top',
+            },
+        }],
+    },
+
+    {
+        key: 'taroflix',
+        objectArgs: true,
+        label: 'TaroFlix',
+        sourceFile: 'taroflix',
+        proxyParam: 'tf',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /starkio\.cyou|taroflix\.net|workers\.dev/i,
+            headers: {
+                Referer: 'https://taroflix.net/',
+                Origin: 'https://taroflix.net',
+            },
+        }],
+    },
+
+    {
+        key: 'tattooin',
+        objectArgs: true,
+        label: 'Tattooin',
+        sourceFile: 'tattooin',
+        proxyParam: 'tt',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /tattooin\.ru/i,
+            headers: {
+                Referer: 'https://tattooin.ru/',
+                Origin: 'https://tattooin.ru',
+            },
+        }],
+    },
+
+    {
+        key: 'streamlyfun',
+        objectArgs: true,
+        label: 'StreamlyFun',
+        sourceFile: 'streamlyfun',
+        proxyParam: 'sf',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /streamlyfun\.nl|streamlyfun\.in|streamly-.*\.b-cdn\.net/i,
+            headers: {
+                Referer: 'https://streamlyfun.nl/',
+                Origin: 'https://streamlyfun.nl',
+            },
+        }],
+    },
+
+    {
+        key: 'thugtv',
+        objectArgs: true,
+        label: 'ThugTV',
+        sourceFile: 'thugtv',
+        proxyParam: 'tv',
+        timeout: 30000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /thugtv\.st/i,
+            headers: {
+                Referer: 'https://thugtv.st/',
+                Origin: 'https://thugtv.st',
+            },
+        }, {
+            pattern: /thugtv\.online|fcxmb\.com|hscow\.com/i,
+            headers: {
+                Referer: 'https://thugtv.online/',
+                Origin: 'https://thugtv.online',
+            },
+        }],
+    },
+
+    {
+        key: 'todaytvseries',
+        objectArgs: true,
+        label: 'TodayTVSeries',
+        sourceFile: 'todaytvseries',
+        proxyParam: 'tts',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /todaytvseries1\.com/i,
+            headers: {
+                Referer: 'https://www.todaytvseries1.com/',
+                Origin: 'https://www.todaytvseries1.com',
+            },
+        }],
+    },
+
+    {
+        key: 'toonix',
+        objectArgs: true,
+        label: 'Toonix',
+        sourceFile: 'toonix',
+        proxyParam: 'tnx',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /toonix\.bond/i,
+            headers: {
+                Referer: 'https://toonix.bond/',
+                Origin: 'https://toonix.bond',
+            },
+        }],
+    },
+
+    {
+        key: 'torrentio',
+        objectArgs: true,
+        label: 'Torrentio',
+        sourceFile: 'torrentio',
+        proxyParam: 'tio',
+        timeout: 30000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /torrentio\.to|fcxmb\.com/i,
+            headers: {
+                Referer: 'https://stream.vidplay.to/',
+                Origin: 'https://stream.vidplay.to',
+            },
+        }],
+    },
+
+    {
+        key: 'tungtube',
+        objectArgs: true,
+        label: 'TungTube',
+        sourceFile: 'tungtube',
+        proxyParam: 'tng',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /tung\.download/i,
+            headers: {
+                Referer: 'https://media.tung.download/',
+                Origin: 'https://media.tung.download',
+            },
+        }],
+    },
+
+    {
+        key: 'vegamovies',
+        objectArgs: true,
+        label: 'Vegamovies',
+        sourceFile: 'vegamovies',
+        proxyParam: 'vmv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /vegamovies\.com|downloads\.googleusercontent\.com/i,
+            headers: {
+                Referer: 'https://vegamovies.com/',
+                Origin: 'https://vegamovies.com',
+            },
+        }],
+    },
+
+    {
+        key: 'vegaplay',
+        objectArgs: true,
+        label: 'VegaPlay',
+        sourceFile: 'vegaplay',
+        proxyParam: 'vgp',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vegaplay\.im/i,
+            headers: {
+                Referer: 'https://vegaplay.im/',
+                Origin: 'https://vegaplay.im',
+            },
+        }],
+    },
+
+    {
+        key: 'vidapi',
+        objectArgs: true,
+        label: 'VidAPI',
+        sourceFile: 'vidapi',
+        proxyParam: 'va',
+        timeout: 25000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vaplayer\.ru|streamimdb\.ru|nextgencloudfabric\.com|stellarconductornexus\.com|naturalwoodfinishes\.space|marshlandbirds\.space/i,
+            headers: {
+                Referer: 'https://stellarconductornexus.com/',
+                Origin: 'https://stellarconductornexus.com',
+            },
+        }],
+    },
+
+    {
+        key: 'vidlink',
+        objectArgs: true,
+        label: 'Vidlink',
+        sourceFile: 'vidlink',
+        proxyParam: 'vl',
+        timeout: 20000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /vidlink\.pro|hakunaymatata\.com|fzmovies\.cms/i,
+            headers: {
+                Referer: 'https://vidlink.pro/',
+                Origin: 'https://vidlink.pro',
+            },
+        }],
+    },
+
+    {
+        key: 'vidly',
+        objectArgs: true,
+        label: 'Vidly',
+        sourceFile: 'vidly',
+        proxyParam: 'vdly',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /rousav\.tech|hakunaymatata\.com|johndoesdmc\.workers\.dev|vidly\.pro/i,
+            headers: {
+                Referer: 'https://vidly.pro/',
+                Origin: 'https://vidly.pro',
+            },
+        }],
+    },
+
+    {
+        key: 'vidnext',
+        objectArgs: true,
+        label: 'VidNext',
+        sourceFile: 'vidnext',
+        proxyParam: 'vn',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vidnext\.pro|whoareyoucdn\.lol|layoutofnon\.lol/i,
+            headers: {
+                Referer: 'https://vidnext.pro/',
+                Origin: 'https://vidnext.pro',
+            },
+        }],
+    },
+
+    {
+        key: 'vidrift',
+        objectArgs: true,
+        label: 'ViDrift',
+        sourceFile: 'vidrift',
+        proxyParam: 'vdr',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vidrift\.in|vidrift\.net/i,
+            headers: {
+                Referer: 'https://embed.vidrift.in/',
+                Origin: 'https://embed.vidrift.in',
+            },
+        }],
+    },
+
+    {
+        key: 'vidsrcmov',
+        objectArgs: true,
+        label: 'VidSrc',
+        sourceFile: 'vidsrcmov',
+        proxyParam: 'vsm',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vidsrc\.mov|vidsrc\.sh|stellarconductornexus\.com|naturalwoodfinishes\.space|marshlandbirds\.space|simplewaysimproveindoorairquality\.space/i,
+            headers: {
+                Referer: 'https://stellarconductornexus.com/',
+                Origin: 'https://stellarconductornexus.com',
+            },
+        }],
+    },
+
+    {
+        key: 'vidy',
+        objectArgs: true,
+        label: 'Vidy',
+        sourceFile: 'vidy',
+        proxyParam: 'vy',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /wecollege\.net|vidy\.st/i,
+            headers: {
+                Referer: 'https://www.vidy.st/',
+                Origin: 'https://www.vidy.st',
+            },
+        }],
+    },
+
+    {
+        key: 'vidzee',
+        objectArgs: true,
+        label: 'VidZee',
+        sourceFile: 'vidzee',
+        proxyParam: 'vz',
+        timeout: 20000,
+        sourcesTimeout: 10000,
+        jitter: 400,
+        retries: 3,
+        dedicated: true,
+        verifyHeaders: {
+            Accept: '/',
+            'Accept-Language': 'en-US,en;q=0.9',
+            Referer: 'https://player.vidzee.wtf',
+            Origin: 'https://player.vidzee.wtf',
+        },
+        cdnHeaders: [{
+            pattern: /vidzee\.wtf/i,
+            headers: {
+                Referer: 'https://player.vidzee.wtf/',
+                Origin: 'https://player.vidzee.wtf',
+            },
+        }],
+    },
+
+    {
+        key: 'watchout',
+        objectArgs: true,
+        label: 'Watchout',
+        sourceFile: 'watchout',
+        proxyParam: 'wo',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /mountainviewfinance\.cfd|vidout\.pages\.dev/i,
+            headers: {
+                Referer: 'https://vidout.pages.dev/',
+                Origin: 'https://vidout.pages.dev',
+            },
+        }],
+    },
+
+    {
+        key: 'xpass',
+        objectArgs: true,
+        label: 'XPass',
+        sourceFile: 'xpass',
+        proxyParam: 'xpass',
+        timeout: 50000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /xpass\.top|1x2\.space|shegu\.net|p1m\.workers\.dev|p6l\.workers\.dev/i,
+            headers: {
+                Referer: 'https://play.xpass.top/',
+                Origin: 'https://play.xpass.top',
+            },
+        }],
+    },
+
+    {
+        key: 'yastream',
+        objectArgs: true,
+        label: 'YaStream',
+        sourceFile: 'yastream',
+        proxyParam: 'ya',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /tamthai\.de|cdnvideo11\.shop/i,
+            headers: {
+                Referer: 'https://yastream.tamthai.de/',
+                Origin: 'https://yastream.tamthai.de',
+            },
+        }],
+    },
+
+    {
+        key: 'yesmovies',
+        objectArgs: true,
+        label: 'YesMovies',
+        sourceFile: 'yesmovies',
+        proxyParam: 'ym',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [
+            {
+                pattern: /ployan\.me/i,
+                headers: {
+                    Referer: 'https://ployan.me/',
+                    Origin: 'https://ployan.me',
+                },
+            },
+            {
+                pattern: /giobeqw\.com|s1q2105\.com/i,
+                headers: {
+                    Referer: 'https://giobeqw.com/',
+                    Origin: 'https://giobeqw.com',
+                },
+            },
+        ],
+    },
+
 ];
 
-export const SOURCE_MAP = Object.fromEntries(SOURCES.map(s => [s.key, s]));
-export const ALLOWED_ORIGINS = ['*'];
 export const HEALTH_PROBE_ID = '155';
-export const CACHE_TTL = 5 * 60 * 1000;
+export const SOURCE_MAP = Object.fromEntries(SOURCES.map(s => [s.key, s]));
+export const DEDICATED_SOURCES = SOURCES.filter(s => s.dedicated);
+export const AGGREGATOR_SOURCES = SOURCES.filter(s => !s.dedicated);
+export default SOURCES;

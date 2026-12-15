@@ -5,7 +5,16 @@ export interface BackButtonProps {
 }
 
 const BackButton: React.FC<BackButtonProps> = ({ href = "/" }) => {
-  return <IconButton icon="line-md:chevron-left" iconSize={32} variant="light" href={href} />;
+  return (
+    <IconButton
+      tooltip="Back"
+      aria-label="Back"
+      icon="line-md:chevron-left"
+      iconSize={32}
+      variant="light"
+      href={href}
+    />
+  );
 };
 
 export default BackButton;

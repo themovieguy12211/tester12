@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { encodePlayerStreamUrl } from "@/utils/playerUrlCodec";
 import { archiveScrapeResponse } from "@/utils/playerScrapeArchive";
+import { getWorkerProxyBase } from "@/server/workerProxy";
 
 // ─── Vidrush / Tulnex provider scraper ───────────────────────────────────────
 //
@@ -15,7 +16,6 @@ import { archiveScrapeResponse } from "@/utils/playerScrapeArchive";
 const VIDRUSH_ORIGIN = "https://player.vidrush.net";
 const VIDRUSH_REFERER = "https://player.vidrush.net/";
 const REQUEST_TIMEOUT_MS = 35_000;
-const DEFAULT_WORKER_PROXY = "https://cdn.piracy.cloud/";
 
 // ─── Decryption constants (public-side, from vidrush client bundle) ───────────
 const DI = "Sn00pD0g#L1_X0R_M4st3rK3y!2025";
@@ -162,18 +162,11 @@ return template
   .replace("${episode}", req.episode ?? "0");
 };
 
-const getWorkerBase = () =>
-(
-  process.env.PLAYER_PROXY_URL ||
-  process.env.NEXT_PUBLIC_PLAYER_PROXY_URL ||
-  DEFAULT_WORKER_PROXY
-).replace(/\/+$/, "");
-
-const buildWorkerProxyUrl = (m3u8Url: string, headers: HeaderMap): string => {
+const buildWorkerProxyUrl = (m3u8Url: string, headers: HeaderMap, workerBase: string): string => {
 const params = new URLSearchParams({ url: m3u8Url, headers: JSON.stringify(headers) });
 const key = process.env.PLAYER_PROXY_WORKER_KEY?.trim();
 if (key) params.set("k", key);
-return `${getWorkerBase()}/m3u8-proxy/playlist.m3u8?${params.toString()}`;
+return `${workerBase}/m3u8-proxy/playlist.m3u8?${params.toString()}`;
 };
 
 const normalizeHeaders = (raw: unknown): HeaderMap => {
@@ -355,6 +348,7 @@ try {
 const wrapStreamUrl = (
 streamUrl: string,
 fallbackHeaders: HeaderMap,
+workerBase: string,
 ): string | null => {
 if (!streamUrl || !streamUrl.startsWith("http")) return null;
 
@@ -385,17 +379,17 @@ if (!isM3u8(finalUrl) && !finalUrl.includes("tripplestream") && !finalUrl.includ
   }
 }
 
-return buildWorkerProxyUrl(finalUrl, headers);
+return buildWorkerProxyUrl(finalUrl, headers, workerBase);
 };
 
 /** Extract stream URLs from the raw API response (pre or post decryption) */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const extractStreams = (data: any, label: string, headers: HeaderMap): PlaylistSource[] => {
+const extractStreams = (data: any, label: string, headers: HeaderMap, workerBase: string): PlaylistSource[] => {
 const sources: PlaylistSource[] = [];
 const seen = new Set<string>();
 
 const addSource = (url: string, labelOverride?: string) => {
-  const proxied = wrapStreamUrl(url, headers);
+  const proxied = wrapStreamUrl(url, headers, workerBase);
   if (!proxied || seen.has(proxied)) return;
   seen.add(proxied);
   sources.push({ type: "hls", file: proxied, label: labelOverride ?? label });
@@ -494,7 +488,8 @@ try {
     data = await decryptTulnex(json.payload);
   }
 
-  const sources = extractStreams(data, provider.label, defaultHeaders);
+  const workerBase = await getWorkerProxyBase();
+  const sources = extractStreams(data, provider.label, defaultHeaders, workerBase);
   await archiveProviderResponse(provider.name, req, runContext, {
     url,
     status: res.status,

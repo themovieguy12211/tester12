@@ -11,6 +11,8 @@ const TvShowHomeList = dynamic(() => import("@/components/sections/TV/HomeList")
 
 const HomePageList: React.FC = () => {
   const { movies, tvShows } = siteConfig.queryLists;
+  const movieRows = movies.filter(({ param }) => param !== "todayTrending");
+  const tvRows = tvShows.filter(({ param }) => param !== "todayTrending");
   const [content] = useQueryState(
     "content",
     parseAsStringLiteral(["movie", "tv"]).withDefault("movie"),
@@ -18,7 +20,7 @@ const HomePageList: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-12">
-      <ContentTypeSelection className="justify-center" />
+      <ContentTypeSelection className="justify-start xl:hidden" />
       <div className="relative flex min-h-32 flex-col gap-12">
         <Suspense
           fallback={
@@ -31,8 +33,8 @@ const HomePageList: React.FC = () => {
           }
         >
           {content === "movie" &&
-            movies.map((movie) => <MovieHomeList key={movie.name} {...movie} />)}
-          {content === "tv" && tvShows.map((tv) => <TvShowHomeList key={tv.name} {...tv} />)}
+            movieRows.map((movie) => <MovieHomeList key={movie.name} {...movie} />)}
+          {content === "tv" && tvRows.map((tv) => <TvShowHomeList key={tv.name} {...tv} />)}
         </Suspense>
       </div>
     </div>

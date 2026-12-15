@@ -1,183 +1,283 @@
-'use strict';
+import crypto from 'node:crypto';
+import { decodeHtml, formatStreamResult, getTmdbMetadata, resolveTmdbKey } from '../utils/helpers.js';
 
-import { getTmdbInfo } from "../utils/helpers.js";
-
-const PLATFORM_MAP = {
-    netflix: { ott: "nf" },
-    primevideo: { ott: "pv" },
-    hotstar: { ott: "hs" },
-    disney: { ott: "hs" },
-};
-
-const NEW_TV_BASE_HEADERS = {
-    "Cache-Control": "no-cache, no-store, must-revalidate",
-    "Pragma": "no-cache",
-    "Expires": "0",
-    "X-Requested-With": "NetmirrorNewTV v1.0",
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:136.0) Gecko/20100101 Firefox/136.0 /OS.GatuNewTV v1.0",
-    "Accept": "application/json, text/plain, */*",
-};
-
-const NEW_TV_DOMAINS = [
-    "aHR0cHM6Ly9tb2JpbGVkZXRlY3RzLmNvbQ==",
-    "aHR0cHM6Ly9tb2JpbGVkZXRlY3QuYXBw",
-    "aHR0cHM6Ly9tb2JpZGV0ZWN0LmFydA==",
-    "aHR0cHM6Ly9tb2JpZGV0ZWN0LmNj",
-    "aHR0cHM6Ly9tb2JpZGV0ZWN0LmNsaWNr",
-    "aHR0cHM6Ly9tb2JpZGV0ZWN0Lmluaw==",
-    "aHR0cHM6Ly9tb2JpZGV0ZWN0LmxpdmU=",
-    "aHR0cHM6Ly9tb2JpZGV0ZWN0LnBybw==",
-    "aHR0cHM6Ly9tb2JpZGV0ZWN0LnNob3A=",
-    "aHR0cHM6Ly9tb2JpZGV0ZWN0LnNpdGU=",
-    "aHR0cHM6Ly9tb2JpZGV0ZWN0LnNwYWNl",
-    "aHR0cHM6Ly9tb2JpZGV0ZWN0LnN0b3Jl",
-    "aHR0cHM6Ly9tb2JpZGV0ZWN0LnZpcA==",
-    "aHR0cHM6Ly9tb2JpZGV0ZWN0Lndpa2k=",
-    "aHR0cHM6Ly9tb2JpZGV0ZWN0Lnh5eg==",
+const BASE_URL = 'https://netmirror.gold';
+const SEARCH_API = 'https://api2.imdb4.shop/api/search2';
+const DETAIL_API = 'https://api2.imdb3.shop/api';
+const PLAYER_HOSTS = [
+    'https://webvp.watch21.shop',
+    'https://bet.watch22.shop',
+    'https://limit.watch22.shop',
 ];
+const HMAC_SECRET = 'net###@@sss';
+const CDN_REFERER = 'https://mzfi.me/';
+const CDN_ORIGIN = 'https://mzfi.me';
+const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36';
 
-function safeAtob(encoded) {
-    return Buffer.from(encoded, "base64").toString("binary");
+function signId(targetId, timestamp) {
+    return crypto
+        .createHmac('sha256', HMAC_SECRET)
+        .update(`${targetId}:${timestamp}`)
+        .digest('hex');
 }
 
-let resolvedApiUrl = "";
+function encodeSearchQuery(query) {
+    return encodeURIComponent(String(query || '').trim())
+        .replace(/%20/g, '+')
+        .replace(/%2F/g, '--slash--');
+}
 
-async function resolveApiUrl() {
-    if (resolvedApiUrl) return resolvedApiUrl;
-    for (const encoded of NEW_TV_DOMAINS) {
-        const base = safeAtob(encoded).replace(/\/$/, "");
-        try {
-            const response = await fetch(`${base}/checknewtv.php`, {
-                headers: { ...NEW_TV_BASE_HEADERS, "User-Agent": "Mozilla/5.0" },
-                signal: AbortSignal.timeout(5000),
-            });
-            const data = await response.json();
-            if (data.token_hash) {
-                resolvedApiUrl = safeAtob(data.token_hash).replace(/\/$/, "");
-                return resolvedApiUrl;
-            }
-        } catch (e) { }
+function isEpisodeAvailable(seasons, seasonNum, episodeNum) {
+    if (!Array.isArray(seasons) || seasons.length === 0) return true;
+    const sObj = seasons.find(s => Number(s.se) === seasonNum);
+    if (!sObj) return false;
+    if (sObj.allEp && typeof sObj.allEp === 'string' && sObj.allEp.trim()) {
+        const eps = sObj.allEp.split(',').map(n => Number(n.trim())).filter(n => !Number.isNaN(n));
+        if (eps.length > 0 && !eps.includes(episodeNum)) return false;
+    } else if (Number(sObj.ep) > 0 && episodeNum > Number(sObj.ep)) {
+        return false;
     }
-    return null;
+    return true;
 }
 
-async function fetchEpisodesPage(contentId, seasonId, page, seasonNumber, ott, apiBase) {
-    const episodes = [];
-    let pg = page;
-    while (true) {
-        const url = `${apiBase}/newtv/episodes.php?id=${seasonId}&page=${pg}`;
-        const resp = await fetch(url, {
-            headers: { ...NEW_TV_BASE_HEADERS, Ott: ott },
-            signal: AbortSignal.timeout(10000),
-        });
-        const data = await resp.json();
-        if (data.episodes) {
-            data.episodes.filter(e => e !== null).forEach(ep => {
-                const epNum = ep.ep ? parseInt(ep.ep) : ep.epNum ? parseInt(ep.epNum.replace("E", "")) : null;
-                episodes.push({ id: ep.id, s: seasonNumber, ep: epNum });
-            });
-        }
-        if (data.nextPageShow !== 1) break;
-        pg++;
-    }
-    return episodes;
-}
+function scoreSearchResults(results, title, year, mediaType, seasonNum) {
+    const targetNorm = title.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!targetNorm) return [];
 
-async function fetchFromPlatform(platformKey, title, isTv, season, episode) {
-    const platform = PLATFORM_MAP[platformKey];
-    const apiBase = await resolveApiUrl();
-    if (!apiBase) return null;
+    return results
+        .filter(r => r && r.media_type === mediaType)
+        .map(item => {
+            const rawTitle = decodeHtml(item.title).trim();
+            const bracketMatches = rawTitle.match(/\[([^\]]+)\]/g) || [];
+            const hasNonEnglishDub = bracketMatches.some(b => !/\[english\]/i.test(b));
+            const hasEnglishTag = bracketMatches.some(b => /\[english\]/i.test(b));
 
-    const searchUrl = `${apiBase}/newtv/search.php?s=${encodeURIComponent(title)}`;
-    const searchResp = await fetch(searchUrl, {
-        headers: { ...NEW_TV_BASE_HEADERS, Ott: platform.ott },
-        signal: AbortSignal.timeout(10000),
-    });
-    const searchData = await searchResp.json();
-    if (!searchData.searchResult?.length) return null;
+            const baseTitle = rawTitle
+                .replace(/\[[^\]]*\]/g, ' ')
+                .replace(/\bS\d+(?:\s*-\s*S?\d+)?\b/gi, ' ')
+                .replace(/\bSeason\s+\d+\b/gi, ' ')
+                .trim();
+            const baseNorm = baseTitle.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-    const contentId = searchData.searchResult[0].id;
-    const postUrl = `${apiBase}/newtv/post.php?id=${contentId}`;
-    const postResp = await fetch(postUrl, {
-        headers: { ...NEW_TV_BASE_HEADERS, Ott: platform.ott },
-        signal: AbortSignal.timeout(10000),
-    });
-    const postData = await postResp.json();
+            let score = 0;
+            if (baseNorm === targetNorm) score += 1000;
+            else if (baseNorm.startsWith(targetNorm) || targetNorm.startsWith(baseNorm)) score += 400;
+            else if (baseNorm.includes(targetNorm)) score += 200;
+            else return null;
 
-    let targetId = contentId;
-    if (isTv) {
-        const episodes = [];
-        const selectedSeasonIdx = postData.season ? postData.season.findIndex(s => s.selected === true) : -1;
-        const selectedSeasonId = selectedSeasonIdx >= 0 ? postData.season[selectedSeasonIdx].id : postData.nextPageSeason;
+            if (!hasNonEnglishDub) score += 500;
+            if (hasEnglishTag) score += 50;
 
-        if (postData.episodes) {
-            postData.episodes.filter(e => e !== null).forEach(ep => {
-                const epNum = ep.ep ? parseInt(ep.ep) : ep.epNum ? parseInt(ep.epNum.replace("E", "")) : null;
-                episodes.push({ id: ep.id, s: (selectedSeasonIdx + 1), ep: epNum });
-            });
-        }
-
-        const targetEp = episodes.find(ep => ep.s == season && ep.ep == episode);
-        if (!targetEp) {
-            if (postData.season) {
-                for (let i = 0; i < postData.season.length; i++) {
-                    if (i + 1 == season) {
-                        const more = await fetchEpisodesPage(contentId, postData.season[i].id, 1, i + 1, platform.ott, apiBase);
-                        const found = more.find(ep => ep.ep == episode);
-                        if (found) { targetId = found.id; break; }
+            if (mediaType === 'tv') {
+                const sMatch = rawTitle.match(/\bS(\d+)(?:\s*-\s*S?(\d+))?\b/i);
+                if (sMatch) {
+                    const minS = Number(sMatch[1]);
+                    const maxS = Number(sMatch[2] || sMatch[1]);
+                    if (seasonNum >= minS && seasonNum <= maxS) {
+                        score += 200 + Math.min(maxS, 20);
+                    } else {
+                        score -= 300;
                     }
                 }
+                if (year && Number(item.release_date) >= Number(year)) score += 100;
+            } else if (year) {
+                const itemYear = Number(item.release_date);
+                if (itemYear === Number(year)) score += 300;
+                else if (Math.abs(itemYear - Number(year)) <= 1) score += 150;
             }
-        } else {
-            targetId = targetEp.id;
-        }
-        if (targetId === contentId) return null;
-    }
 
-    const playerUrl = `${apiBase}/newtv/player.php?id=${targetId}`;
-    const playerResp = await fetch(playerUrl, {
-        headers: { ...NEW_TV_BASE_HEADERS, Ott: platform.ott },
-        signal: AbortSignal.timeout(10000),
-    });
-    const response = await playerResp.json();
-
-    if (response.status === "ok" && response.video_link) {
-        return {
-            server: `NetMirror (${platformKey})`,
-            url: response.video_link,
-            headers: { "Referer": response.referer || apiBase },
-        };
-    }
-    return null;
+            return { item, score, hasNonEnglishDub };
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.score - a.score);
 }
 
-export async function getStream(args) {
-    const { id, s, e, server: serverParam } = args;
-    try {
-        const isTv = s != null && e != null;
-        const tmdbInfo = await getTmdbInfo(id, isTv ? "tv" : "movie");
-        if (!tmdbInfo?.titles?.length) return null;
+function parseWatchboxHtml(html) {
+    const sources = [];
+    const seenUrls = new Set();
 
-        const title = tmdbInfo.titles[0];
-        const ALL_PLATFORMS = ["netflix", "primevideo", "hotstar", "disney"];
+    const pushSource = (url, quality) => {
+        if (!url || !url.startsWith('http') || url.includes('notfound') || seenUrls.has(url)) return;
+        seenUrls.add(url);
+        const qNormalized = String(quality || '1080p').trim().toLowerCase();
+        const isM3U8 = url.includes('.m3u8');
+        sources.push({
+            url,
+            quality: qNormalized,
+            server: `NetMirror (${qNormalized.toUpperCase()})`,
+            type: isM3U8 ? 'hls' : 'mp4',
+            headers: {
+                'User-Agent': USER_AGENT,
+                Referer: CDN_REFERER,
+                Origin: CDN_ORIGIN,
+            },
+        });
+    };
 
-        let platforms = ALL_PLATFORMS;
-        if (serverParam && serverParam !== 'all') {
-            const match = serverParam.match(/NetMirror\s*\(([^)]+)\)/i);
-            if (match && ALL_PLATFORMS.includes(match[1].toLowerCase())) {
-                platforms = [match[1].toLowerCase()];
+    const qBlockMatch = html.match(/name:\s*'quality_new'[\s\S]*?selector:\s*\[([\s\S]*?)\],\s*async\s+onSelect/);
+    if (qBlockMatch) {
+        const itemMatches = qBlockMatch[1].match(/\{[^{}]*\}/g) || [];
+        for (const itemStr of itemMatches) {
+            const qMatch = itemStr.match(/html:\s*'([^']+)'/);
+            const uMatch = itemStr.match(/url:\s*'([^']+)'/);
+            if (uMatch && uMatch[1]) {
+                pushSource(uMatch[1].trim(), qMatch ? qMatch[1] : '1080p');
             }
         }
+    }
 
-        const settled = await Promise.allSettled(platforms.map(p => fetchFromPlatform(p, title, isTv, s, e)));
-        const allUrls = settled.filter(r => r.status === 'fulfilled' && r.value).map(r => r.value);
+    if (sources.length === 0) {
+        const vidMatch = html.match(/const\s+vid_url2\s*=\s*'([^']+)'/);
+        if (vidMatch && vidMatch[1]) {
+            pushSource(vidMatch[1].trim(), '1080p');
+        }
+    }
 
-        return allUrls.length ? { allUrls } : null;
-    } catch (error) {
+    sources.sort((a, b) => (parseInt(b.quality, 10) || 0) - (parseInt(a.quality, 10) || 0));
+    return sources;
+}
+
+async function fetchCandidateDetails(candidate, tmdbId, mediaType, sNum, eNum) {
+    try {
+        const headers = {
+            'User-Agent': USER_AGENT,
+            Referer: `${BASE_URL}/`,
+            Origin: BASE_URL,
+        };
+        const res = await fetch(`${DETAIL_API}/${mediaType}/${candidate.item.id}`, {
+            headers,
+            signal: AbortSignal.timeout(5000),
+        });
+        if (!res.ok) return null;
+        const data1 = await res.json();
+        let det = data1?.results?.[0];
+        if (det && det.ttl && !det.subjectid) {
+            const res2 = await fetch(`${DETAIL_API}/${mediaType}/${candidate.item.id}?ttl=${encodeURIComponent(det.ttl)}`, {
+                headers,
+                signal: AbortSignal.timeout(5000),
+            });
+            if (res2.ok) {
+                const data2 = await res2.json();
+                det = data2?.results?.[0] || det;
+            }
+        }
+        if (!det || (!det.subjectid && !Array.isArray(det.embed_json))) return null;
+
+        if (mediaType === 'tv' && !isEpisodeAvailable(det.season, sNum, eNum)) {
+            return null;
+        }
+
+        let detailScore = candidate.score;
+        if (det.tm_id) {
+            if (String(det.tm_id) === String(tmdbId)) detailScore += 2000;
+            else detailScore -= 1500;
+        }
+
+        return { det, detailScore, hasNonEnglishDub: candidate.hasNonEnglishDub };
+    } catch {
         return null;
     }
 }
 
-export async function getSources(args) {
-    return ["netflix", "primevideo", "hotstar", "disney"].map(p => `NetMirror (${p})`);
+async function fetchPlayerForCandidate(det, title, year, sNum, eNum) {
+    const ts = Math.floor(Date.now() / 1000);
+    const sigTarget = det.tm_id || det.id;
+    const sig = signId(sigTarget, ts);
+    const cleanTitle = decodeHtml(det.title || title).trim();
+    const na = Buffer.from(cleanTitle, 'utf8').toString('base64');
+    const relYear = det.release_date ? (det.release_date.split(',')[1] || det.release_date).trim() : (year || '');
+
+    const embedEntry = (Array.isArray(det.embed_json) ? det.embed_json : [])
+        .find(item => Number(item.se) === sNum && Number(item.ep) === eNum);
+
+    const paths = [];
+    if (embedEntry && embedEntry.url && embedEntry.name) {
+        paths.push(
+            `/play/${encodeURIComponent(embedEntry.name)}.php?url=${encodeURIComponent(embedEntry.url)}&size=${encodeURIComponent(embedEntry.size || '')}&se=${embedEntry.se}&ep=${embedEntry.ep}&name=${encodeURIComponent(embedEntry.name)}&year=${encodeURIComponent(relYear)}&na=${encodeURIComponent(na)}&tm_id=${det.tm_id || ''}&ts=${ts}&sig=${sig}&nid=${det.id}&exten=true&tv=&token=`
+        );
+    }
+    if (det.subjectid) {
+        paths.push(
+            `/play/watchbox.php?id=${encodeURIComponent(det.subjectid)}&se=${sNum}&ep=${eNum}&dp=${encodeURIComponent(det.dp || '')}&na=${encodeURIComponent(na)}&year=${encodeURIComponent(relYear)}&tm_id=${det.tm_id || ''}&ts=${ts}&sig=${sig}&nid=${det.id}&exten=true&tv=&token=&warp=false`
+        );
+    }
+
+    for (const path of paths) {
+        for (const host of PLAYER_HOSTS) {
+            try {
+                const res = await fetch(`${host}${path}`, {
+                    headers: {
+                        'User-Agent': USER_AGENT,
+                        Referer: `${BASE_URL}/`,
+                    },
+                    signal: AbortSignal.timeout(6000),
+                });
+                if (!res.ok) continue;
+                const html = await res.text();
+                if (html.length > 0) {
+                    const sources = parseWatchboxHtml(html);
+                    if (sources.length > 0) return sources;
+                }
+            } catch { }
+        }
+    }
+
+    return null;
+}
+
+export async function getStream(args) {
+    const { id, s, e, sdk } = args || {};
+    const isTv = s != null && e != null;
+    const mediaType = isTv ? 'tv' : 'movie';
+    const sNum = isTv ? (Number(s) || 1) : 0;
+    const eNum = isTv ? (Number(e) || 1) : 0;
+
+    try {
+        const meta = await getTmdbMetadata(id, isTv, resolveTmdbKey(args, sdk));
+        const title = meta?.title;
+        const year = meta?.year || null;
+        if (!title) return null;
+
+        const searchRes = await fetch(`${SEARCH_API}/${encodeSearchQuery(title)}?page=0`, {
+            headers: {
+                'User-Agent': USER_AGENT,
+                Referer: `${BASE_URL}/`,
+                Origin: BASE_URL,
+            },
+            signal: AbortSignal.timeout(6000),
+        });
+        if (!searchRes.ok) return null;
+        const searchData = await searchRes.json();
+
+        const rawResults = Array.isArray(searchData?.results) ? searchData.results : [];
+        const scored = scoreSearchResults(rawResults, title, year, mediaType, sNum);
+        if (!scored.length) return null;
+
+        const detailResults = await Promise.all(
+            scored.slice(0, 3).map(cand => fetchCandidateDetails(cand, id, mediaType, sNum, eNum))
+        );
+        const validDetails = detailResults
+            .filter(Boolean)
+            .sort((a, b) => b.detailScore - a.detailScore);
+
+        if (!validDetails.length) return null;
+
+        let bestSources = null;
+        for (const cand of validDetails.slice(0, 2)) {
+            const sources = await fetchPlayerForCandidate(cand.det, title, year, sNum, eNum);
+            if (!sources || sources.length === 0) continue;
+
+            const bestRank = parseInt(sources[0].quality, 10) || 0;
+            const prevRank = bestSources ? (parseInt(bestSources[0].quality, 10) || 0) : -1;
+            if (!bestSources || bestRank > prevRank) {
+                bestSources = sources;
+            }
+            if (bestRank >= 1080) break;
+            if (validDetails[1]?.hasNonEnglishDub) break;
+        }
+
+        return formatStreamResult(bestSources);
+    } catch {
+        return null;
+    }
 }

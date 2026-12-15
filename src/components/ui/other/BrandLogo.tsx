@@ -29,13 +29,19 @@ const BrandLogo: React.FC<BrandLogoProps> = ({ animate = false, className }) => 
         )}
       >
         321{" "}
-        <span>
+        <span className="relative inline-flex">
           <Next
             className={cn("size-full px-[2px] transition-colors", {
               "text-primary": content === "movie",
               "text-warning": content === "tv",
             })}
           />
+          <svg className="xmas-hat" viewBox="0 0 80 60" aria-hidden="true">
+            <path d="M12 43C15 22 29 7 48 5c10-1 17 4 18 13-9-5-16 0-19 10l-4 14z" fill="#e23b3b" />
+            <path d="M48 5c10-1 17 4 18 13-7-4-13-1-17 5 1-8 0-14-1-18" fill="#b8242a" />
+            <path d="M9 39c15-5 34-4 50 2l-2 10c-17-5-34-6-50 0z" fill="#f4f6f8" />
+            <circle cx="68" cy="19" r="7" fill="#f4f6f8" />
+          </svg>
         </span>{" "}
         Movies
       </span>

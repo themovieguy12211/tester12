@@ -12,7 +12,45 @@ const TIMEOUT_MS = 15000;
 
 // CORS forwarder — your CF Worker that forwards requests and adds CORS headers.
 // Requests go through this when the target doesn't allow cross-origin fetches.
-const CORS_FORWARDER = 'https://cdn.piracy.cloud/cors-forward';
+// The original worker stays as the fallback; the app hands out a rotated worker
+// when PLAYER_PROXY_MANAGER_URL is configured.
+const CORS_FORWARDER_FALLBACK = "https://cdn.piracy.cloud";
+const CONFIG_TTL_MS = 10 * 60_000;
+
+let cachedBase = "";
+let cachedAt = 0;
+let inflight: Promise<string> | null = null;
+
+/** Resolve the forwarder base: NEXT_PUBLIC pin -> app config -> original worker. */
+async function resolveCorsBase(): Promise<string> {
+    const pinned = process.env.NEXT_PUBLIC_PLAYER_PROXY_URL?.trim();
+    if (pinned) return pinned.replace(/\/+$/, "");
+
+    if (cachedBase && Date.now() - cachedAt < CONFIG_TTL_MS) return cachedBase;
+    if (inflight) return inflight;
+
+    inflight = (async () => {
+        let base = CORS_FORWARDER_FALLBACK;
+        try {
+            const res = await fetchWithTimeout("/api/player/proxy-config", { cache: "no-store" }, 5000);
+            if (res.ok) {
+                const data = (await res.json()) as { base?: unknown };
+                if (typeof data.base === "string" && data.base.startsWith("https://")) {
+                    base = data.base.replace(/\/+$/, "");
+                }
+            }
+        } catch {
+            // Keep the original worker as the safe fallback.
+        }
+        cachedBase = base;
+        cachedAt = Date.now();
+        return base;
+    })().finally(() => {
+        inflight = null;
+    });
+
+    return inflight;
+}
 
 async function fetchWithTimeout(url: string, opts: RequestInit = {}, timeoutMs: number = TIMEOUT_MS) {
     const controller = new AbortController();
@@ -30,11 +68,12 @@ async function fetchWithTimeout(url: string, opts: RequestInit = {}, timeoutMs: 
  * with the browser's User-Agent and adds CORS response headers.
  */
 async function fetchViaCors(url: string, headers: Record<string, string> = {}) {
+    const base = await resolveCorsBase();
     const params = new URLSearchParams({ url });
     if (Object.keys(headers).length > 0) {
         params.set('headers', JSON.stringify(headers));
     }
-    return fetchWithTimeout(`${CORS_FORWARDER}?${params.toString()}`);
+    return fetchWithTimeout(`${base}/cors-forward?${params.toString()}`);
 }
 
 // ─── Aether ──────────────────────────────────────────────────────────────────

@@ -52,6 +52,8 @@ interface VylaSdkStreamResult {
 }
 
 interface VylaSdkInstance {
+  tmdbApiKey?: string | null;
+  flareSolverrUrl?: string | null;
   getSources(onlyActive?: boolean): VylaSdkSourceConfig[];
   getStream(
     key: string,
@@ -60,6 +62,12 @@ interface VylaSdkInstance {
     episode?: string | null,
     clientIp?: string | null,
   ): Promise<VylaSdkStreamResult | null>;
+  getDownloads?(
+    id: string | number,
+    season?: string | null,
+    episode?: string | null,
+    options?: { source?: string; clientIP?: string | null },
+  ): Promise<unknown[]>;
 }
 
 type VylaSdkConstructor = new (options?: { tmdbApiKey?: string | null }) => VylaSdkInstance;
@@ -128,7 +136,6 @@ export interface LocalSourcePackDownload {
 const SOURCE_PACK_ROOT = path.join(process.cwd(), "src/server/source-pack");
 const SOURCE_PACK_CACHE_TTL_MS = 5 * 60 * 1000;
 const SOURCE_PACK_SKIP_KEYS = new Set<string>(["flaxmovies"]);
-const SOURCE_PACK_DOWNLOAD_KEYS = new Set(["02movie", "moviebox"]);
 
 const SOURCE_PACK_ORDER: Record<string, number> = {
   // SDK sources that are the most consistent across the catalog.
@@ -287,11 +294,7 @@ const loadSourcePack = async (): Promise<LoadedSourcePack> => {
     const configs = allConfigs.filter(
       (config) => !config.disabled && !SOURCE_PACK_SKIP_KEYS.has(config.key),
     );
-    const moduleConfigs = allConfigs.filter(
-      (config) =>
-        !SOURCE_PACK_SKIP_KEYS.has(config.key) &&
-        (!config.disabled || SOURCE_PACK_DOWNLOAD_KEYS.has(config.key)),
-    );
+    const moduleConfigs = configs;
 
     const entries = await Promise.all(
       moduleConfigs.map(async (config) => {
@@ -495,6 +498,7 @@ const callGetStream = (
   season: string | null,
   episode: string | null,
   clientIp: string | null,
+  sdk: VylaSdkInstance | null,
   baseOrClientIp?: string | null,
 ) => {
   if (config.objectArgs) {
@@ -509,6 +513,8 @@ const callGetStream = (
       absoluteBase: baseOrClientIp || undefined,
       audio: getAudio(config),
       config,
+      sdk,
+      tmdbApiKey: sdk?.tmdbApiKey || process.env.TMDB_API_KEY || undefined,
     });
   }
 
@@ -521,6 +527,7 @@ const fetchSource = async (
   module: SourcePackModule,
   request: SourcePackRequest,
   clientIp: string | null,
+  sdk: VylaSdkInstance | null,
 ): Promise<unknown | null> => {
   if (typeof module.getStream !== "function") return null;
 
@@ -535,7 +542,7 @@ const fetchSource = async (
       jitter(config.jitter || 0).then(async () => {
         for (const base of module.BASES || []) {
           const result = await getCached(`${cacheKey}:${base}`, () =>
-            withRetry(() => callGetStream(config, module, request, season, episode, clientIp, base), retries, 500),
+            withRetry(() => callGetStream(config, module, request, season, episode, clientIp, sdk, base), retries, 500),
           );
           if (result) return result;
         }
@@ -548,7 +555,7 @@ const fetchSource = async (
   return withTimeout(
     jitter(config.jitter || 0).then(() =>
       getCached(cacheKey, () =>
-        withRetry(() => callGetStream(config, module, request, season, episode, clientIp), retries, 1000),
+        withRetry(() => callGetStream(config, module, request, season, episode, clientIp, sdk), retries, 1000),
       ),
     ),
     timeoutMs,
@@ -648,7 +655,7 @@ const fetchVendoredSourcePackStreams = async (
   request: SourcePackRequest,
   clientIp: string | null = null,
 ): Promise<LocalSourcePackStream[]> => {
-  const { configs, modules } = await loadSourcePack();
+  const [{ configs, modules }, sdk] = await Promise.all([loadSourcePack(), loadVylaSdk()]);
   const deadline = new Promise<null>((resolve) =>
     setTimeout(() => resolve(null), SOURCE_PACK_DEADLINE_MS),
   );
@@ -656,7 +663,7 @@ const fetchVendoredSourcePackStreams = async (
     configs.map(async (config) => {
       const sourceModule = modules[config.key];
       const raw = await Promise.race([
-        fetchSource(config, sourceModule, request, clientIp),
+        fetchSource(config, sourceModule, request, clientIp, sdk),
         deadline,
       ]);
       return mapSource(config, sourceModule, raw);
@@ -684,9 +691,13 @@ const fetchVylaSdkStreams = async (
   const sdk = await loadVylaSdk();
   if (!sdk) return [];
 
+  // Prefer the vendored main-branch copies so the same providers are not fetched twice.
+  const vendoredKeys = new Set(
+    (await loadSourcePack().then(({ configs }) => configs).catch(() => [])).map((config) => config.key),
+  );
   const configs = sdk
     .getSources(true)
-    .filter((config) => !SOURCE_PACK_SKIP_KEYS.has(config.key));
+    .filter((config) => !SOURCE_PACK_SKIP_KEYS.has(config.key) && !vendoredKeys.has(config.key));
   const season = request.type === "tv" ? request.season || "1" : null;
   const episode = request.type === "tv" ? request.episode || "1" : null;
   const deadline = new Promise<null>((resolve) =>
@@ -838,7 +849,9 @@ const mapDownload = (download: unknown, source: string): LocalSourcePackDownload
     url?: string;
     size?: string | null;
     format?: string;
+    type?: string;
     server?: string | number;
+    label?: string;
   };
 
   if (!item.url || !item.url.startsWith("http")) return null;
@@ -847,8 +860,8 @@ const mapDownload = (download: unknown, source: string): LocalSourcePackDownload
     quality: String(item.quality || "Download"),
     url: item.url,
     size: item.size || null,
-    format: item.format || "mp4",
-    server: item.server,
+    format: item.format || item.type || "mp4",
+    server: item.server || item.label,
     source,
   };
 };
@@ -858,18 +871,31 @@ export const fetchLocalSourcePackDownloads = async (
 ): Promise<LocalSourcePackDownload[]> => {
   if (process.env.PLAYER_SOURCE_PACK_DISABLED === "1") return [];
 
-  const { modules } = await loadSourcePack();
   const season = request.type === "tv" ? request.season || "1" : null;
   const episode = request.type === "tv" ? request.episode || "1" : null;
-  const downloadKeys = Array.from(SOURCE_PACK_DOWNLOAD_KEYS);
+  const [sdk, moviebox] = await Promise.all([
+    loadVylaSdk(),
+    runtimeImport(toFileImportUrl("downloads/moviebox.js"))
+      .then((module) => module as SourcePackModule)
+      .catch(() => null),
+  ]);
 
   const results = await Promise.allSettled(
-    downloadKeys.map(async (key) => {
-      const getDownloads = modules[key]?.getDownloads;
-      if (typeof getDownloads !== "function") return [];
-      const raw = await withTimeout(getDownloads(request.id, season, episode), 25_000);
-      return Array.isArray(raw) ? raw.map((download) => mapDownload(download, key)).filter(Boolean) : [];
-    }),
+    [
+      async () => {
+        if (typeof sdk?.getDownloads !== "function") return [];
+        const raw = await withTimeout(
+          sdk.getDownloads(request.id, season, episode, { source: "02movie" }),
+          25_000,
+        );
+        return Array.isArray(raw) ? raw.map((download) => mapDownload(download, "02movie")).filter(Boolean) : [];
+      },
+      async () => {
+        if (typeof moviebox?.getDownloads !== "function") return [];
+        const raw = await withTimeout(moviebox.getDownloads(request.id, season, episode), 25_000);
+        return Array.isArray(raw) ? raw.map((download) => mapDownload(download, "moviebox")).filter(Boolean) : [];
+      },
+    ].map((run) => run()),
   );
 
   const seen = new Set<string>();

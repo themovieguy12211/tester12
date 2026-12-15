@@ -1,103 +1,140 @@
-import { fetchJson, USER_AGENT } from '../utils/helpers.js';
-
-const API_BASE = 'https://api.meowtv.ru';
-const REFERER = 'https://meowtv.ru/';
-const ENC_DEC_API = 'https://enc-dec.app/api/dec-meowtv';
+const BASE_URL = 'https://api.meowtv.ru';
+const DEC_API = 'https://enc-dec.app/api';
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
 
 const HEADERS = {
-    'User-Agent': USER_AGENT,
-    'Accept': 'application/json',
-    'Referer': REFERER,
-    'Origin': 'https://meowtv.ru',
-    'Accept-Language': 'en-US,en;q=0.9'
+    'User-Agent': UA,
+    Origin: 'https://meowtv.ru',
+    Referer: 'https://meowtv.ru/',
+    Accept: 'application/json, text/plain, */*',
+    'Accept-Language': 'en-US,en;q=0.9',
 };
 
 const SERVERS = [
-    'hindiv3'
+    { id: 'acme', label: 'Acme' },
+    { id: 'dcloud', label: 'Dcloud' },
+    { id: 'tik', label: 'TCloud' },
+    { id: 'ipcloud', label: 'IPcloud' },
+    { id: 'turkce', label: 'Türkçe', movieOnly: true },
+    { id: 'hindi', label: 'Hindi' },
+    { id: 'english', label: 'English' },
 ];
 
-const TIMEOUT_MS = 15000;
-
-export const VERIFY_HEADERS = { 'User-Agent': USER_AGENT, 'Referer': REFERER, 'Origin': 'https://meowtv.ru' };
-
-async function decryptPayload(payload) {
+async function decryptMeow(data) {
     try {
-        const response = await fetchJson(ENC_DEC_API, {
+        const res = await fetch(`${DEC_API}/dec-meowtv`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ data: payload })
+            headers: {
+                'Content-Type': 'application/json',
+                'User-Agent': UA,
+            },
+            body: JSON.stringify({ data }),
         });
-
-        if (response?.status !== 200 || !response?.result) {
-            return null;
-        }
-
-        return typeof response.result === 'string' ? JSON.parse(response.result) : response.result;
-    } catch (e) {
+        if (!res.ok) return null;
+        const json = await res.json();
+        return json?.status === 200 ? json.result : null;
+    } catch {
         return null;
     }
 }
 
-export async function getStream({ id, s, e, server }) {
-    try {
-        const isTv = !!s;
-        let targets = SERVERS;
-        if (server && server !== 'all') {
-            const cleanName = server.replace('MeowTV - ', '');
-            targets = SERVERS.includes(cleanName) ? [cleanName] : [targets[0]];
-        }
-
-        const results = await Promise.all(targets.map(async srv => {
-            try {
-                return await Promise.race([
-                    (async () => {
-                        const path = isTv
-                            ? `/streams/tv/${id}/${s}/${e}?s=${encodeURIComponent(srv)}`
-                            : `/streams/movie/${id}?s=${encodeURIComponent(srv)}`;
-
-                        const payload = await fetchJson(`${API_BASE}${path}`, {
-                            headers: HEADERS
-                        });
-
-                        if (!payload) return null;
-
-                        const data = await decryptPayload(payload);
-                        if (!data) return null;
-
-                        const urls = [];
-                        if (data?.url?.startsWith('http')) {
-                            urls.push({
-                                url: data.url,
-                                server: `MeowTV - ${srv}`,
-                            });
-                        }
-
-                        if (Array.isArray(data?.streams)) {
-                            for (const stream of data.streams) {
-                                if (stream?.url?.startsWith('http')) {
-                                    urls.push({
-                                        url: stream.url,
-                                        server: `MeowTV - ${srv} (${stream.language || 'Unknown'})`,
-                                    });
-                                }
-                            }
-                        }
-                        return urls;
-                    })(),
-                    new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout exceeded')), TIMEOUT_MS))
-                ]);
-            } catch (err) {
-                return null;
+function extractUrls(result) {
+    const urls = [];
+    if (!result) return urls;
+    if (typeof result === 'string' && /^https?:\/\//.test(result)) {
+        urls.push({ url: result, quality: 'Auto', type: result.includes('.m3u8') ? 'hls' : 'mp4' });
+    } else if (result?.url && typeof result.url === 'string') {
+        urls.push({
+            url: result.url,
+            quality: result.quality || 'Auto',
+            type: result.type || (result.url.includes('.m3u8') ? 'hls' : 'mp4'),
+        });
+    } else if (Array.isArray(result?.sources)) {
+        for (const s of result.sources) {
+            if (s?.url) {
+                urls.push({
+                    url: s.url,
+                    quality: s.quality || 'Auto',
+                    type: s.type || (s.url.includes('.m3u8') ? 'hls' : 'mp4'),
+                });
             }
-        }));
-
-        const allUrls = results.filter(Boolean).flat();
-        return allUrls.length ? { allUrls } : null;
-    } catch (e) {
-        return null;
+        }
+    } else if (result?.stream) {
+        const sUrl = typeof result.stream === 'string' ? result.stream : result.stream?.url;
+        if (sUrl) {
+            urls.push({
+                url: sUrl,
+                quality: result.stream?.quality || 'Auto',
+                type: sUrl.includes('.m3u8') ? 'hls' : 'mp4',
+            });
+        }
     }
+    return urls;
 }
 
-export async function getSources() {
-    return SERVERS.map(s => `MeowTV - ${s}`);
+export async function getStream(args) {
+    const { id, s, e } = args || {};
+    const isTv = s != null && e != null;
+
+    const ticketRes = await fetch(`${BASE_URL}/streams/ticket`, {
+        method: 'POST',
+        headers: HEADERS,
+    }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+
+    const ticket = ticketRes?.ticket;
+    if (!ticket) return null;
+
+    const requestHeaders = {
+        ...HEADERS,
+        'X-Stream-Ticket': ticket,
+    };
+
+    const targetServers = isTv ? SERVERS.filter(srv => !srv.movieOnly) : SERVERS;
+
+    const responses = await Promise.allSettled(
+        targetServers.map(async server => {
+            const url = isTv
+                ? `${BASE_URL}/streams/tv/${id}/${s}/${e}?s=${encodeURIComponent(server.id)}`
+                : `${BASE_URL}/streams/movie/${id}?s=${encodeURIComponent(server.id)}`;
+
+            const res = await fetch(url, { headers: requestHeaders });
+            if (!res.ok) return null;
+            const data = await res.json();
+            const decrypted = await decryptMeow(data);
+            return { server, decrypted };
+        })
+    );
+
+    const allUrls = [];
+    const seen = new Set();
+
+    for (const res of responses) {
+        if (res.status !== 'fulfilled' || !res.value?.decrypted) continue;
+        const { server, decrypted } = res.value;
+        const found = extractUrls(decrypted);
+
+        for (const item of found) {
+            if (!item?.url || seen.has(item.url)) continue;
+            seen.add(item.url);
+            allUrls.push({
+                url: item.url,
+                server: `MeowTV - ${server.label}`,
+                quality: item.quality || 'Auto',
+                type: item.type || (item.url.includes('.m3u8') ? 'hls' : 'mp4'),
+                headers: {
+                    Referer: 'https://meowtv.ru/',
+                    Origin: 'https://meowtv.ru',
+                    'User-Agent': UA,
+                },
+            });
+        }
+    }
+
+    if (!allUrls.length) return null;
+
+    return {
+        url: allUrls[0].url,
+        headers: allUrls[0].headers,
+        allUrls,
+    };
 }

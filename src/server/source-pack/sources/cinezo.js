@@ -1,203 +1,147 @@
-const SOURCES = [
-    { name: 'onion', movieApi: 'https://api.tulnex.com/onion/movie/${id}', tvApi: 'https://api.tulnex.com/onion/tv/${id}/${s}/${e}' },
-    { name: 'vidzee', movieApi: 'https://api.tulnex.com/vidzee/movie/${id}?server=0', tvApi: 'https://api.tulnex.com/vidzee/tv/${id}/${s}/${e}?server=0' },
-    { name: 'icefy', movieApi: 'https://api.tulnex.com/icefy/movie/${id}', tvApi: 'https://api.tulnex.com/icefy/tv/${id}/${s}/${e}' },
-    { name: 'tik', movieApi: 'https://api.tulnex.com/tik/movie/${id}', tvApi: 'https://api.tulnex.com/tik/tv/${id}/${s}/${e}' },
-    { name: 'vaplayer', movieApi: 'https://api.tulnex.com/vaplayer/movie/${id}', tvApi: 'https://api.tulnex.com/vaplayer/tv/${id}/${s}/${e}' },
-    { name: 'vidfast-alpha', movieApi: 'https://api.tulnex.com/vidfast/movie/Alpha/${id}', tvApi: 'https://api.tulnex.com/vidfast/tv/Alpha/${id}/${s}/${e}' },
-    { name: 'uniquestream', movieApi: 'https://api.tulnex.com/uniquestream/movie/${id}', tvApi: 'https://api.tulnex.com/uniquestream/tv/${id}/${s}/${e}' },
-    { name: 'vidfast-mega', movieApi: 'https://api.tulnex.com/vidfast/movie/Mega/${id}', tvApi: 'https://api.tulnex.com/vidfast/tv/Mega/${id}/${s}/${e}' },
-    { name: 'vidfast-vrapid', movieApi: 'https://api.tulnex.com/vidfast/movie/VRapid/${id}', tvApi: 'https://api.tulnex.com/vidfast/tv/VRapid/${id}/${s}/${e}' },
-    { name: 'allmovies', movieApi: 'https://api.tulnex.com/provider/allmovies/movie/${id}?lang=english', tvApi: 'https://api.tulnex.com/provider/allmovies/tv/${id}/${s}/${e}?lang=english' },
-    { name: 'vidlink', movieApi: 'https://api.tulnex.com/provider/vidlink/movie/${id}', tvApi: 'https://api.tulnex.com/provider/vidlink/tv/${id}/${s}/${e}' },
-    { name: 'vidfast-vedge', movieApi: 'https://api.tulnex.com/vidfast/movie/vedge/${id}', tvApi: 'https://api.tulnex.com/vidfast/tv/vedge/${id}/${s}/${e}' },
-    { name: 'vidfast-vfast', movieApi: 'https://api.tulnex.com/vidfast/movie/vfast/${id}', tvApi: 'https://api.tulnex.com/vidfast/tv/vfast/${id}/${s}/${e}' },
-    { name: 'moviebox', movieApi: 'https://api.tulnex.com/moviebox/movie/${id}', tvApi: 'https://api.tulnex.com/moviebox/tv/${id}/${s}/${e}' },
-];
+import { formatStreamResult, USER_AGENT } from '../utils/helpers.js';
 
-export const SKIP_VERIFY = true;
-export const VERIFY_HEADERS = {
-    'Origin': 'https://onionplay.io',
-    'Referer': 'https://onionplay.io/',
-};
+const CINEZO_SOURCES = ['sadie', 'berlin', 'jennifer', 'anne', 'zendaya', 'scarlet'];
 
-const L1_KEY = 'Sn00pD0g#L1_X0R_M4st3rK3y!2026sex';
-const L1_SALT = 'xK9!mR2@pL5#nQ8sex';
-const L3_KEY = 'Sn00pD0g#L3_AES_S3cur3K3y@2026$sex';
-const L4_KEY = 'Sn00pD0g#L4_HMAC_F1n4lW4ll#2026!sex';
-
-function base64ToBuffer(b64) {
-    const bin = atob(b64);
-    const buf = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-    return buf.buffer;
+function getQualityWeight(quality) {
+    const s = String(quality || '').toLowerCase();
+    if (s === 'auto' || s === 'master') return 5000;
+    if (s.includes('2160') || s.includes('4k')) return 2160;
+    if (s.includes('1440') || s.includes('2k')) return 1440;
+    if (s.includes('1080') || s.includes('1920x1080')) return 1080;
+    if (s.includes('720') || s.includes('1280x720')) return 720;
+    if (s.includes('480') || s.includes('854x480')) return 480;
+    if (s.includes('360') || s.includes('640x360')) return 360;
+    const m = s.match(/(\d+)p?/);
+    if (m) return parseInt(m[1], 10);
+    return 1;
 }
 
-function bufferToHex(buf) {
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-}
+async function fetchPunkflix(id, isTv, s, e) {
+    const url = isTv
+        ? `https://punkflix.net/tv/${id}/${s}/${e}.json`
+        : `https://punkflix.net/movie/${id}.json`;
 
-function strToBuffer(str) { return new TextEncoder().encode(str).buffer; }
-function bufferToStr(buf) { return new TextDecoder().decode(buf); }
+    try {
+        const res = await fetch(url, {
+            headers: {
+                Accept: 'application/json, text/plain, */*',
+                'User-Agent': USER_AGENT,
+                Referer: isTv
+                    ? `https://player.cinezo.live/embed/tv/${id}/${s}/${e}`
+                    : `https://player.cinezo.live/embed/movie/${id}`,
+                Origin: 'https://player.cinezo.live',
+            },
+            signal: AbortSignal.timeout(8000),
+        });
 
-function hexToUint8(hex) {
-    const arr = new Uint8Array(hex.length / 2);
-    for (let i = 0; i < hex.length; i += 2) arr[i / 2] = parseInt(hex.substr(i, 2), 16);
-    return arr;
-}
+        if (!res.ok) return null;
+        const data = await res.json();
+        const streamUrl = data?.stream?.hls || data?.stream?.original;
+        if (!streamUrl || typeof streamUrl !== 'string' || !streamUrl.startsWith('http')) return null;
 
-async function pbkdf2(pass, salt, iterations, keyLen, hash) {
-    const keyMat = await crypto.subtle.importKey('raw', strToBuffer(pass), { name: 'PBKDF2' }, false, ['deriveKey']);
-    const derived = await crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: strToBuffer(salt), iterations, hash },
-        keyMat, { name: 'AES-GCM', length: keyLen * 8 }, true, ['encrypt', 'decrypt']
-    );
-    return new Uint8Array(await crypto.subtle.exportKey('raw', derived));
-}
+        const qual = data?.quality?.resolution || '1080p';
 
-function xorDecrypt(hexStr, keyBytes) {
-    const src = hexToUint8(hexStr);
-    const out = new Uint8Array(src.length);
-    for (let i = 0; i < src.length; i++) out[i] = src[i] ^ keyBytes[i % 32];
-    return bufferToStr(out.buffer);
-}
-
-function binaryDecode(encoded) {
-    return atob(encoded).split(' ').map(s => String.fromCharCode(parseInt(s, 2))).join('');
-}
-
-async function decodeL3(data) {
-    const parts = data.split('.');
-    if (parts.length !== 3) throw new Error('L3 invalid');
-    const [ivB64, saltB64, ctB64] = parts;
-    const salt = atob(saltB64);
-    const keyBytes = await pbkdf2(L3_KEY, salt, 100000, 32, 'SHA-512');
-    const aesKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-CBC' }, false, ['decrypt']);
-    const decrypted = await crypto.subtle.decrypt(
-        { name: 'AES-CBC', iv: new Uint8Array(base64ToBuffer(ivB64)) },
-        aesKey, base64ToBuffer(ctB64)
-    );
-    return bufferToStr(decrypted);
-}
-
-async function decodeL4(data) {
-    const sep = data.indexOf('|');
-    if (sep === -1) throw new Error('L4 no separator');
-    const receivedHmac = data.slice(0, sep);
-    const payload = data.slice(sep + 1);
-    const payloadStr = bufferToStr(base64ToBuffer(payload));
-    const hmacKey = await crypto.subtle.importKey('raw', strToBuffer(L4_KEY), { name: 'HMAC', hash: 'SHA-512' }, false, ['sign']);
-    const sig = await crypto.subtle.sign('HMAC', hmacKey, new TextEncoder().encode(payloadStr));
-    if (receivedHmac !== bufferToHex(sig)) throw new Error('L4 HMAC mismatch');
-    return payloadStr;
-}
-
-async function decryptPayload(payload) {
-    const xorKey = await pbkdf2(L1_KEY, L1_SALT, 50000, 32, 'SHA-256');
-    const l4out = await decodeL4(payload);
-    const l3out = await decodeL3(l4out);
-    const l2out = binaryDecode(l3out);
-    return JSON.parse(xorDecrypt(l2out, xorKey));
-}
-
-async function fetchAndDecrypt(url) {
-    const res = await fetch(url, {
-        headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-            'Accept': 'application/json, */*',
-        },
-        signal: AbortSignal.timeout(12000),
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (data?.v === 4 && data?.payload) {
-        try { return await decryptPayload(data.payload); } catch { return null; }
+        return [{
+            url: streamUrl,
+            server: 'Cinezo - PunkFlix',
+            quality: qual.includes('x') ? `${qual.split('x')[1]}p` : qual,
+            type: streamUrl.includes('.m3u8') ? 'hls' : 'mp4',
+            headers: {
+                Referer: 'https://player.cinezo.live/',
+                Origin: 'https://player.cinezo.live',
+            },
+            ...(data?.subtitles ? { subtitles: data.subtitles } : {}),
+        }];
+    } catch {
+        return null;
     }
-    return data;
 }
 
-function extractUrl(data) {
-    if (!data) return null;
+async function fetchFlikhub(source, id, isTv, s, e) {
+    const url = isTv
+        ? `https://proxy1.flikhub.net/tv?id=${id}&season=${s}&episode=${e}&s=${s}&e=${e}&mode=json&sources=${source}&hevc=1`
+        : `https://proxy1.flikhub.net/movie?id=${id}&mode=json&sources=${source}&hevc=1`;
 
-    const wrap = (url, headers = null) => {
-        if (!url || typeof url !== 'string' || !url.includes('http')) return null;
-        const skipProxy = url.includes('pronhub.tulnex.com') ||
-            url.includes('prxy.tulnex.com') ||
-            url.includes('workers.dev') ||
-            url.includes('m3u8-proxy') ||
-            url.includes('proxy.spencerdevs.xyz');
-        return { url, headers, skipProxy };
-    };
+    try {
+        const res = await fetch(url, {
+            headers: {
+                Accept: 'application/json, text/plain, */*',
+                'User-Agent': USER_AGENT,
+                Referer: isTv
+                    ? `https://player.cinezo.live/embed/tv/${id}/${s}/${e}`
+                    : `https://player.cinezo.live/embed/movie/${id}`,
+                Origin: 'https://player.cinezo.live',
+            },
+            signal: AbortSignal.timeout(8000),
+        });
 
-    if (typeof data === 'string' && data.includes('http')) return wrap(data);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const srcObj = data?.source;
+        if (!srcObj) return null;
 
-    const headers = data.headers || null;
+        const label = srcObj.label || srcObj.source || source;
+        const out = [];
 
-    if (data.url && typeof data.url === 'string' && data.url.includes('http')) return wrap(data.url, headers);
-    if (data.stream && typeof data.stream === 'string' && data.stream.includes('http')) return wrap(data.stream, headers);
-    if (data.playlist && typeof data.playlist === 'string' && data.playlist.includes('http')) return wrap(data.playlist, headers);
-    if (data.streamUrl && typeof data.streamUrl === 'string' && data.streamUrl.includes('http')) return wrap(data.streamUrl, headers);
-    if (data.stream_url && typeof data.stream_url === 'string' && data.stream_url.includes('http')) return wrap(data.stream_url, headers);
-    if (data.streaming_url && typeof data.streaming_url === 'string' && data.streaming_url.includes('http')) return wrap(data.streaming_url, headers);
-    if (data.video_url && typeof data.video_url === 'string' && data.video_url.includes('http')) return wrap(data.video_url, headers);
-    if (data.m3u8 && typeof data.m3u8 === 'string' && data.m3u8.includes('http')) return wrap(data.m3u8, headers);
+        if (Array.isArray(srcObj.qualities) && srcObj.qualities.length) {
+            for (const q of srcObj.qualities) {
+                if (q?.url && typeof q.url === 'string' && q.url.startsWith('http')) {
+                    out.push({
+                        url: q.url,
+                        server: `Cinezo - ${label} (${q.quality || 'Auto'})`,
+                        quality: q.quality || 'Auto',
+                        type: q.type || (q.url.includes('.m3u8') ? 'hls' : 'mp4'),
+                        headers: {
+                            Referer: 'https://player.cinezo.live/',
+                            Origin: 'https://player.cinezo.live',
+                        },
+                        ...(data.subtitles ? { subtitles: data.subtitles } : {}),
+                    });
+                }
+            }
+        }
 
-    if (data.sources?.primary?.url) return wrap(data.sources.primary.url, data.sources.primary.headers || headers);
-
-    if (data.sources && Array.isArray(data.sources) && data.sources.length > 0) {
-        const sorted = data.sources
-            .filter(s => s.url && s.url.includes('http'))
-            .sort((a, b) => {
-                const qa = parseInt((a.quality || '').replace('p', '') || '0');
-                const qb = parseInt((b.quality || '').replace('p', '') || '0');
-                return qb - qa;
+        if (!out.length && srcObj.url && typeof srcObj.url === 'string' && srcObj.url.startsWith('http')) {
+            out.push({
+                url: srcObj.url,
+                server: `Cinezo - ${label}`,
+                quality: 'Auto',
+                type: srcObj.type || (srcObj.url.includes('.m3u8') ? 'hls' : 'mp4'),
+                headers: {
+                    Referer: 'https://player.cinezo.live/',
+                    Origin: 'https://player.cinezo.live',
+                },
+                ...(data.subtitles ? { subtitles: data.subtitles } : {}),
             });
-        if (sorted.length > 0) return wrap(sorted[0].url, sorted[0].headers || headers);
+        }
+
+        return out;
+    } catch {
+        return null;
     }
+}
 
-    if (data.languages && Array.isArray(data.languages)) {
-        const orig = data.languages.find(l => l.original === true && l.sources?.length > 0);
-        if (orig) {
-            const sorted = [...orig.sources].sort((a, b) => {
-                return parseInt((b.quality || '').replace('p', '') || '0') - parseInt((a.quality || '').replace('p', '') || '0');
-            });
-            return wrap(sorted[0].url || sorted[0].file, sorted[0].headers || orig.headers || headers);
+export async function getStream(args) {
+    const { id, s, e } = args || {};
+    if (!id) return null;
+
+    const isTv = s != null && e != null;
+
+    const punkflixPromise = fetchPunkflix(id, isTv, s, e);
+    const flikhubPromises = CINEZO_SOURCES.map(source => fetchFlikhub(source, id, isTv, s, e));
+
+    const settled = await Promise.allSettled([punkflixPromise, ...flikhubPromises]);
+    const streams = [];
+
+    for (const item of settled) {
+        if (item.status === 'fulfilled' && Array.isArray(item.value)) {
+            streams.push(...item.value);
         }
     }
 
-    if (data.links && Array.isArray(data.links) && data.links.length > 0) {
-        const link = data.links.find(l => l.url && l.url.includes('http'));
-        if (link) return wrap(link.url, headers);
-    }
+    if (!streams.length) return null;
 
-    if (data.data?.data?.stream?.playlist) return wrap(data.data.data.stream.playlist, headers);
-    if (data.data?.stream?.playlist) return wrap(data.data.stream.playlist, headers);
-    if (data.data?.url && typeof data.data.url === 'string' && data.data.url.includes('http')) return wrap(data.data.url, data.data.headers || headers);
+    streams.sort((a, b) => getQualityWeight(b.quality) - getQualityWeight(a.quality));
 
-    if (data.data?.sources && Array.isArray(data.data.sources)) {
-        const src = data.data.sources.find(s => s.url && s.url.includes('http'));
-        if (src) return wrap(src.url, src.headers || headers);
-    }
-
-    if (data.streams && Array.isArray(data.streams)) {
-        const src = data.streams.find(s => (s.url || s.link) && (s.url || s.link).includes('http'));
-        if (src) return wrap(src.url || src.link, src.headers || headers);
-    }
-
-    return null;
-}
-
-export async function getStream(id, s, e) {
-    for (const src of SOURCES) {
-        const url = s && e
-            ? src.tvApi.replace('${id}', id).replace('${s}', s).replace('${e}', e)
-            : src.movieApi.replace('${id}', id);
-        try {
-            const data = await fetchAndDecrypt(url);
-            if (!data) continue;
-            const extracted = extractUrl(data);
-            if (extracted?.url) return extracted;
-        } catch { }
-    }
-    return null;
+    return formatStreamResult(streams);
 }

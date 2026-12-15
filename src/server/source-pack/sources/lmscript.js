@@ -1,43 +1,73 @@
-import { getTmdbInfo } from '../utils/helpers.js';
+import { fetchJson, getTmdbMetadata, resolveTmdbKey, USER_AGENT } from '../utils/helpers.js';
+
+const BASE_URL = 'https://lmscript.xyz';
+const REFERER = 'https://lookmovie2.to/';
 
 export async function getStream(args) {
-    const { id, s, e, tmdbApiKey } = args;
-    const type = (s != null && e != null) ? 'tv' : 'movie';
+    const { id, s, e, sdk } = args || {};
+    const isTv = s != null && e != null;
+    if (isTv) return null;
+
+    const apiKey = resolveTmdbKey(args, sdk);
 
     try {
-        const tmdbInfo = await getTmdbInfo(tmdbApiKey, id, type, s);
-        const name = tmdbInfo.titles[0] || '';
-        if (!name) return null;
+        const meta = await getTmdbMetadata(id, isTv, apiKey);
+        const titles = meta?.titles || [];
+        if (!titles.length) return null;
 
-        if (type === 'tv') {
-            return null;
-        } else {
-            const url = `https://lmscript.xyz/v1/movies?filters[q]=${encodeURIComponent(name)}&expand=streams`;
-            const response = await fetch(url);
-            const data = await response.json();
+        let movie = null;
+        for (const title of titles) {
+            const url = `${BASE_URL}/v1/movies?filters[q]=${encodeURIComponent(title)}&expand=streams`;
+            const data = await fetchJson(url).catch(() => null);
+            if (!data) continue;
 
-            const movie = data.items?.find(item => `${item.tmdb_prefix}` === `${id}` || `${item.tmdb_id}` === `${id}`);
-            if (!movie) return null;
-
-            const streams = movie.streams || {};
-            const SOURCE_ORDER = ["1080p", "720p", "480p", "360p"];
-            const sortedStreams = Object.keys(streams).sort((a, b) => SOURCE_ORDER.indexOf(a) - SOURCE_ORDER.indexOf(b));
-
-            if (!sortedStreams.length) return null;
-
-            const allUrls = sortedStreams.map(quality => {
-                const streamUrl = streams[quality];
-                return {
-                    url: streamUrl,
-                    quality,
-                    type: streamUrl.includes('.m3u8') ? 'hls' : 'mp4',
-                    headers: {}
-                };
+            const found = data.items?.find(item => {
+                const tmdbPrefixMatch = `${item.tmdb_prefix}` === `${id}`;
+                const tmdbIdMatch = `${item.tmdb_id}` === `${id}`;
+                const titleMatch = item.title?.toLowerCase() === title.toLowerCase();
+                return tmdbPrefixMatch || tmdbIdMatch || titleMatch;
             });
 
-            return { allUrls };
+            if (found) {
+                movie = found;
+                break;
+            }
         }
-    } catch (err) {
+
+        if (!movie) return null;
+
+        const streams = movie.streams || {};
+        const sourceOrder = ['1080p', '720p', '480p', '360p'];
+        const sortedStreams = Object.keys(streams).sort((a, b) => {
+            const idxA = sourceOrder.indexOf(a);
+            const idxB = sourceOrder.indexOf(b);
+            if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+            if (idxA !== -1) return -1;
+            if (idxB !== -1) return 1;
+            return 0;
+        });
+
+        const headers = {
+            Referer: REFERER,
+            'User-Agent': USER_AGENT,
+        };
+
+        const allUrls = sortedStreams.map(res => ({
+            url: streams[res],
+            quality: res,
+            server: `LookMovie - ${res}`,
+            type: streams[res].includes('.m3u8') ? 'hls' : 'mp4',
+            headers,
+        }));
+
+        if (!allUrls.length) return null;
+
+        return {
+            url: allUrls[0].url,
+            headers: allUrls[0].headers,
+            allUrls,
+        };
+    } catch {
         return null;
     }
 }

@@ -8,6 +8,7 @@ import "vidstack/styles/community-skin/video.css";
 import "../styles/vidstack-overrides.css";
 import Providers from "./providers";
 import TopNavbar from "@/components/ui/layout/TopNavbar";
+import ChristmasEffects from "@/components/ui/layout/ChristmasEffects";
 import BottomNavbar from "@/components/ui/layout/BottomNavbar";
 import Sidebar from "@/components/ui/layout/Sidebar";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -127,6 +128,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Suspense>
           <NuqsAdapter>
             <Providers>
+              <ChristmasEffects />
               {IS_PRODUCTION && <Disclaimer />}
               <TopNavbar />
               <Sidebar>

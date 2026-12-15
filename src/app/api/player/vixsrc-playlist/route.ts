@@ -5,6 +5,7 @@ import {
   fetchLocalSourcePackStreams,
   sourcePackProviderOrder,
 } from "@/server/sourcePack";
+import { getWorkerProxyBase } from "@/server/workerProxy";
 import { encodePlayerStreamUrl } from "@/utils/playerUrlCodec";
 import {
   archiveScrapeResponse,
@@ -83,55 +84,6 @@ const STREAMVAULT_LABELS: Record<string, string> = {
 const REQUEST_TIMEOUT_MS = 15000;
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
-const DEFAULT_WORKER_PROXY = "https://cdn.piracy.cloud/";
-
-/**
- * ─── MULTI-PROXY SETUP ───────────────────────────────────────────────────────
- * Rotate through multiple CF Workers to avoid rate limiting on .ts segments
- */
-const PROXY_WORKERS = [
- 
-   "https://muddy-grass-267d.piracya.workers.dev/",
- "https://soft-pine-fef5.piracya.workers.dev/",
- "https://bitter-darkness-a64a.piracya.workers.dev/",
- "https://shrill-recipe-569e.piracya.workers.dev/",
- "https://fragrant-credit-afc4.piracya.workers.dev/",
-  "https://holy-math-0b13.piracya.workers.dev/",
-  "https://soft-star-14d4.piracya.workers.dev/",
-  "https://solitary-hat-5db7.piracya.workers.dev/",
-  "https://sparkling-star-f108.piracya.workers.dev/",
-  "https://super-meadow-1145.piracya.workers.dev/"
-];
-
-let proxyRotationIndex = 0;
-
-const getNextProxyWorker = (): string => {
-  const worker = PROXY_WORKERS[proxyRotationIndex % PROXY_WORKERS.length];
-  proxyRotationIndex++;
-  return worker;
-};
-
-const getRandomProxyWorker = (): string => {
-  return PROXY_WORKERS[Math.floor(Math.random() * PROXY_WORKERS.length)];
-};
-
-/**
- * Replace proxy hosts in M3U8 segment URLs to distribute load
- * Rotates through available workers for each segment
- */
-const rotateProxiesInM3u8 = (m3u8Content: string): string => {
-  return m3u8Content.split('\n').map(line => {
-    if (line.startsWith('http') && line.includes('/ts-proxy')) {
-      // Replace the proxy host with a random worker
-      const url = new URL(line);
-      const randomProxy = getRandomProxyWorker();
-      url.hostname = new URL(randomProxy).hostname;
-      url.protocol = new URL(randomProxy).protocol;
-      return url.toString();
-    }
-    return line;
-  }).join('\n');
-};
 
 /**
  * Add segment indices to M3U8 URLs so they route through ts-rotate distributor
@@ -414,9 +366,6 @@ const parseMediaRequest = (params: URLSearchParams): ParsedMediaRequest | null =
   return { type, id, season, episode };
 };
 
-const getWorkerBaseUrl = () =>
-  (process.env.PLAYER_PROXY_URL || process.env.NEXT_PUBLIC_PLAYER_PROXY_URL || DEFAULT_WORKER_PROXY).replace(/\/+$/, "");
-
 const getVidlinkEnvCookie = () => {
   const raw = (process.env.VIDLINK_COOKIE || "").trim();
   if (raw) return raw;
@@ -424,16 +373,14 @@ const getVidlinkEnvCookie = () => {
   return clearance ? `cf_clearance=${clearance}` : "";
 };
 
-const buildWorkerM3u8ProxyUrl = (m3u8Url: string, headers: HeaderMap): string => {
-  const workerBase = getWorkerBaseUrl();
+const buildWorkerM3u8ProxyUrl = (workerBase: string, m3u8Url: string, headers: HeaderMap): string => {
   const params = new URLSearchParams({ url: m3u8Url, headers: JSON.stringify(headers) });
   const workerKey = process.env.PLAYER_PROXY_WORKER_KEY?.trim();
   if (workerKey) params.set("k", workerKey);
   return `${workerBase}/m3u8-proxy/playlist.m3u8?${params.toString()}`;
 };
 
-const buildWorkerMp4ProxyUrl = (mp4Url: string, headers: HeaderMap): string => {
-  const workerBase = getWorkerBaseUrl();
+const buildWorkerMp4ProxyUrl = (workerBase: string, mp4Url: string, headers: HeaderMap): string => {
   const params = new URLSearchParams({ url: mp4Url, headers: JSON.stringify(headers) });
   const workerKey = process.env.PLAYER_PROXY_WORKER_KEY?.trim();
   if (workerKey) params.set("k", workerKey);
@@ -441,12 +388,25 @@ const buildWorkerMp4ProxyUrl = (mp4Url: string, headers: HeaderMap): string => {
 };
 
 const DEFAULT_WORKER_KEY = "j7wYkYhVgQn5x2L6k2M8hVQfD4zN3bP1aR7uT0cXyE6dZX4sW";
-const buildWorkerApiProxyUrl = (apiUrl: string, headers: HeaderMap): string => {
-  const workerBase = getWorkerBaseUrl();
+const buildWorkerApiProxyUrl = (workerBase: string, apiUrl: string, headers: HeaderMap): string => {
   const key = process.env.PLAYER_PROXY_WORKER_KEY?.trim() || DEFAULT_WORKER_KEY;
   const params = new URLSearchParams({ url: apiUrl, headers: JSON.stringify(headers), k: key });
   return `${workerBase}/api-proxy?${params.toString()}`;
 };
+
+const PROXY_PATH_RE = /^\/(m3u8-proxy|mp4-proxy|ts-proxy|api-proxy)(\/|$)/;
+
+/** Re-point cached proxy URLs at the current worker batch. */
+const rebaseProxiedSources = (sources: PlaylistSource[], workerBase: string): PlaylistSource[] =>
+  sources.map((source) => {
+    try {
+      const parsed = new URL(source.file);
+      if (!PROXY_PATH_RE.test(parsed.pathname)) return source;
+      return { ...source, file: `${workerBase}${parsed.pathname}${parsed.search}` };
+    } catch {
+      return source;
+    }
+  });
 
 const buildTulnexUrl = (provider: TulnexProviderDef, req: ParsedMediaRequest): string =>
   (req.type === "movie" ? provider.movieUrl : provider.tvUrl)
@@ -648,6 +608,7 @@ const fetchProviderSources = async (
       responseText,
       extra: { totalSourceCount: payload.data.sources.length },
     });
+    const workerBase = await getWorkerProxyBase();
     return validSources.map(source => {
       const normalized = normalizeScrapperSource(source)!;
       const qualityStr = source.quality ? `${source.quality}p` : "";
@@ -656,9 +617,9 @@ const fetchProviderSources = async (
       return {
         type: "hls",
         file: isHls 
-          ? buildWorkerM3u8ProxyUrl(normalized.url, normalized.headers) 
+          ? buildWorkerM3u8ProxyUrl(workerBase, normalized.url, normalized.headers) 
           : isMp4 
-          ? buildWorkerMp4ProxyUrl(normalized.url, normalized.headers)
+          ? buildWorkerMp4ProxyUrl(workerBase, normalized.url, normalized.headers)
           : normalized.url,
         label: qualityStr ? `${PROVIDER_LABELS[provider] || provider} ${qualityStr}` : (PROVIDER_LABELS[provider] || provider),
         provider,
@@ -714,9 +675,10 @@ const fetchTulnexProviderSources = async (
       responseText,
       extra: provider.encrypted ? { decryptedBody: data } : undefined,
     });
+    const workerBase = await getWorkerProxyBase();
     return streams.map(({ url: streamUrl, headers }) => ({
       type: "hls",
-      file: buildWorkerM3u8ProxyUrl(streamUrl, headers),
+      file: buildWorkerM3u8ProxyUrl(workerBase, streamUrl, headers),
       label: provider.label,
       provider: provider.name,
     }));
@@ -760,7 +722,8 @@ const fetchVidlinkSources = async (
   };
   if (envCookie) upstreamHeaders.cookie = envCookie;
   try {
-    const proxiedUrl = buildWorkerApiProxyUrl(apiUrl, upstreamHeaders);
+    const workerBase = await getWorkerProxyBase();
+    const proxiedUrl = buildWorkerApiProxyUrl(workerBase, apiUrl, upstreamHeaders);
     const response = await fetchWithTimeout(proxiedUrl, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
     if (!response?.ok) {
       console.log(`[VidLink] Worker proxy HTTP ${response?.status || "timeout"} for ${requestParams.type} ${requestParams.id}`);
@@ -856,7 +819,7 @@ const fetchVidlinkSources = async (
         const isMp4 = /\.mp4(\?|$)/i.test(finalUrl);
         return {
           type: "hls" as const,
-          file: isMp4 ? buildWorkerMp4ProxyUrl(finalUrl, upstreamHeaders) : buildWorkerM3u8ProxyUrl(finalUrl, upstreamHeaders),
+          file: isMp4 ? buildWorkerMp4ProxyUrl(workerBase, finalUrl, upstreamHeaders) : buildWorkerM3u8ProxyUrl(workerBase, finalUrl, upstreamHeaders),
           label: "VidLink",
           provider: "vidlink",
         };
@@ -899,12 +862,13 @@ const fetchSourcePackSources = async (
 ): Promise<PlaylistSource[]> => {
   try {
     const streams = await fetchLocalSourcePackStreams(requestParams, clientIp);
+    const workerBase = await getWorkerProxyBase();
     const mapped = streams.map((source): PlaylistSource => {
       const file = source.skipProxy
         ? source.url
         : source.kind === "mp4"
-          ? buildWorkerMp4ProxyUrl(source.url, source.headers)
-          : buildWorkerM3u8ProxyUrl(source.url, source.headers);
+          ? buildWorkerMp4ProxyUrl(workerBase, source.url, source.headers)
+          : buildWorkerM3u8ProxyUrl(workerBase, source.url, source.headers);
 
       return {
         type: source.kind,
@@ -958,6 +922,7 @@ const fetchStreamVaultSources = async (
       } catch {}
     }
 
+    const workerBase = await getWorkerProxyBase();
     const sources = entries
       .filter((entry) => !entry.done)
       .map((entry): PlaylistSource | null => {
@@ -971,7 +936,7 @@ const fetchStreamVaultSources = async (
         const isMp4 = entry.type === "mp4" || /\.mp4(\?|$)/i.test(url);
         return {
           type: "hls",
-          file: isMp4 ? buildWorkerMp4ProxyUrl(url, headers) : buildWorkerM3u8ProxyUrl(url, headers),
+          file: isMp4 ? buildWorkerMp4ProxyUrl(workerBase, url, headers) : buildWorkerM3u8ProxyUrl(workerBase, url, headers),
           label: quality ? `${providerLabel} ${quality}` : providerLabel,
           provider: providerKey,
         };
@@ -1051,25 +1016,11 @@ export const GET = async (request: NextRequest) => {
   const { searchParams } = request.nextUrl;
   const requestParams = parseMediaRequest(searchParams);
   const shouldEncodeUrls = searchParams.get("raw") !== "1";
-  let sourceIndex = 0;
   const serializeSources = (sources: PlaylistSource[]) =>
-    sources.map((s) => {
-      let file = s.file;
-      // Rotate proxy workers for M3U8 URLs (every source gets a different proxy)
-      if (file.includes('/m3u8-proxy') || file.includes('/mp4-proxy')) {
-        const url = new URL(file);
-        const workerIndex = sourceIndex % PROXY_WORKERS.length;
-        const selectedProxy = new URL(PROXY_WORKERS[workerIndex]);
-        url.hostname = selectedProxy.hostname;
-        url.protocol = selectedProxy.protocol;
-        file = url.toString();
-        sourceIndex++;
-      }
-      return {
-        ...s,
-        file: shouldEncodeUrls ? encodePlayerStreamUrl(file) : file,
-      };
-    });
+    sources.map((s) => ({
+      ...s,
+      file: shouldEncodeUrls ? encodePlayerStreamUrl(s.file) : s.file,
+    }));
   const forwardedFor = request.headers.get("x-forwarded-for");
   const clientIp = forwardedFor?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || null;
   const runContext: ScrapeRunContext = {
@@ -1089,8 +1040,10 @@ export const GET = async (request: NextRequest) => {
   if (runContext.phase === "live") {
     const cached = await getCachedPlaylist(requestParams, 6 * 60 * 60 * 1000).catch(() => null);
     if (cached && cached.length > 0) {
+      const workerBase = await getWorkerProxyBase();
+      const freshCached = rebaseProxiedSources(cached, workerBase);
       const clientCache = await getCachedClientSources(requestParams, 6 * 60 * 60 * 1000);
-      const mergedSources = orderAndMarkDefault([...cached, ...clientCache.sources]);
+      const mergedSources = orderAndMarkDefault([...freshCached, ...clientCache.sources]);
       console.log(`[Rive Response] Cache HIT for ${requestParams.type} (${requestParams.id}) — ${cached.length} cached + ${clientCache.sources.length} client`);
       const encodedSources = serializeSources(mergedSources);
       return NextResponse.json({ playlist: [{ sources: encodedSources }] }, {
