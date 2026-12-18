@@ -2,6 +2,8 @@
 
 import { ContentType } from "@/types";
 import { cn } from "@/utils/helpers";
+import { fetchIntroDbSegments } from "@/utils/introDb";
+import type { IntroDbSegment } from "@/utils/introDb";
 import { decodePlayerStreamUrl } from "@/utils/playerUrlCodec";
 import { scrapeAndReport } from "@/client/scraper";
 import MidrollAdOverlay from "@/components/ui/player/MidrollAdOverlay";
@@ -219,8 +221,10 @@ const NetflixPlayer: React.FC<NetflixPlayerProps> = ({
   const [settingsView, setSettingsView] = useState<SettingsView>("grid");
   const [hoverX, setHoverX] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [introTimestamps, setIntroTimestamps] = useState<{ start: number; end: number } | null>(null);
-  const [showSkipIntro, setShowSkipIntro] = useState(false);
+  const [skipSegments, setSkipSegments] = useState<IntroDbSegment[]>([]);
+  const activeSkipSegment = skipSegments.find(
+    (segment) => currentTime >= segment.start && currentTime < (segment.end ?? duration),
+  );
 
   const [seekFeedback, setSeekFeedback] = useState<{
     direction: "forward" | "backward";
@@ -1015,45 +1019,27 @@ const NetflixPlayer: React.FC<NetflixPlayerProps> = ({
       });
   }, [disableVastAds]);
 
-  // Fetch skip-intro timestamps from TheIntroDB (TIDB) using TMDB ID directly
+  // Fetch current TheIntroDB v4 segments after the media duration is known.
   useEffect(() => {
-    setIntroTimestamps(null);
-    setShowSkipIntro(false);
-    if (!mediaId) return;
+    setSkipSegments([]);
+    if (!mediaId || !Number.isFinite(duration) || duration <= 0) return;
 
     const controller = new AbortController();
+    void fetchIntroDbSegments({
+      mediaId,
+      mediaType,
+      season,
+      episode,
+      durationSeconds: duration,
+      signal: controller.signal,
+    })
+      .then((segments) => {
+        if (!controller.signal.aborted) setSkipSegments(segments);
+      })
+      .catch(() => {});
 
-    const run = async () => {
-      try {
-        const params = new URLSearchParams({ tmdb_id: String(mediaId) });
-        if (mediaType === "tv" && season != null && episode != null) {
-          params.set("season", String(season));
-          params.set("episode", String(episode));
-        }
-        const r = await fetch(`https://api.theintrodb.org/v1/media?${params.toString()}`, {
-          signal: controller.signal,
-          headers: { Accept: "application/json" },
-        });
-        if (r.ok) {
-          const d = (await r.json()) as { intro?: { start_ms?: number; end_ms?: number } | null };
-          if (d.intro && typeof d.intro.start_ms === "number" && typeof d.intro.end_ms === "number") {
-            setIntroTimestamps({ start: d.intro.start_ms / 1000, end: d.intro.end_ms / 1000 });
-            return;
-          }
-        }
-      } catch { /* ignore */ }
-
-      if (controller.signal.aborted) return;
-
-      // Fallback: timer-based range for TV episodes
-      if (mediaType === "tv" && season != null && episode != null) {
-        setIntroTimestamps({ start: 30, end: 90 });
-      }
-    };
-
-    void run();
     return () => controller.abort();
-  }, [mediaId, mediaType, season, episode]);
+  }, [mediaId, mediaType, season, episode, duration]);
 
   const handleTimeUpdate = useCallback(() => {
     const video = videoRef.current;
@@ -1064,12 +1050,8 @@ const NetflixPlayer: React.FC<NetflixPlayerProps> = ({
       lastEmittedTimeRef.current = video.currentTime;
       emitEvent("timeupdate");
     }
-    if (introTimestamps) {
-      const t = video.currentTime;
-      setShowSkipIntro(t >= introTimestamps.start && t < introTimestamps.end);
-    }
     maybeStartMidroll();
-  }, [emitEvent, introTimestamps, maybeStartMidroll]);
+  }, [emitEvent, maybeStartMidroll]);
 
   const handleLoadedMetadata = useCallback(() => {
     const video = videoRef.current;
@@ -1359,24 +1341,23 @@ const NetflixPlayer: React.FC<NetflixPlayerProps> = ({
       )}
 
       {/* ── Skip Intro ── */}
-      {showSkipIntro && !error && (
+      {activeSkipSegment && !error && (
         <div className="pointer-events-none absolute inset-x-0 bottom-24 z-[36] flex justify-end px-4 sm:px-6">
           <button
             type="button"
             className="pointer-events-auto rounded border-2 border-white/70 bg-black/60 px-5 py-2 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white hover:text-black"
             onClick={() => {
-              if (videoRef.current && introTimestamps) {
-                videoRef.current.currentTime = introTimestamps.end;
-                setShowSkipIntro(false);
+              if (videoRef.current && activeSkipSegment) {
+                videoRef.current.currentTime = activeSkipSegment.end ?? videoRef.current.duration;
               }
             }}
           >
-            Skip Intro
+            {activeSkipSegment.label}
           </button>
         </div>
       )}
 
-      {/* ── Settings panel ── */}
+      {/* Settings panel */}
       {settingsOpen && (
         <div
           className="absolute inset-x-0 bottom-[4.5rem] z-40 flex justify-end px-4 sm:px-6"

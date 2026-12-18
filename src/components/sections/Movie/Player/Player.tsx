@@ -25,6 +25,7 @@ const HlsJsonPlayer = dynamic(() => import("@/components/ui/player/HlsJsonPlayer
 const VylaPlayer = dynamic(() => import("@/components/ui/player/VylaPlayer"));
 const NetflixPlayer = dynamic(() => import("@/components/ui/player/NetflixPlayer"));
 const ArtPlayerWrapper = dynamic(() => import("@/components/ui/player/ArtPlayerWrapper"));
+const ExternalEmbedPlayer = dynamic(() => import("@/components/ui/player/ExternalEmbedPlayer"));
 const MoviePlayerHeader = dynamic(() => import("./Header"));
 const MoviePlayerSourceSelection = dynamic(() => import("./SourceSelection"));
 
@@ -93,6 +94,8 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({
   }, [players.length, selectedSource, setSelectedSource]);
 
   const PLAYER = useMemo(() => players[selectedSource] || players[0], [players, selectedSource]);
+  const externalEmbedTitle =
+    PLAYER.title === "VidSrc" || PLAYER.title === "Vumeto" ? PLAYER.title : null;
   const isPlaylistJsonPlayer = PLAYER.mode === "playlist_json";
   const isNativeHlsPlayer = PLAYER.mode === "native_hls";
   const showServerButton = isPlaylistJsonPlayer || isNativeHlsPlayer;
@@ -229,6 +232,17 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({
                       startAt={startAt}
                       onFatalError={handlePrimaryPlayerError}
                       className="absolute inset-0 z-10 h-full w-full"
+                    />
+                  ) : externalEmbedTitle ? (
+                    <ExternalEmbedPlayer
+                      key={PLAYER.title}
+                      title={externalEmbedTitle}
+                      source={PLAYER.source}
+                      mediaId={movie.id}
+                      mediaType="movie"
+                      className={cn("absolute inset-0 z-10 h-full w-full", {
+                        "pointer-events-none": idle && !mobile,
+                      })}
                     />
                   ) : (
                     <iframe

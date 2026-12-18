@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/utils/helpers";
+import { siteFeatures } from "@/config/features";
 import { Navbar, NavbarBrand, NavbarContent, NavbarItem } from "@heroui/react";
 import { useWindowScroll } from "@mantine/hooks";
 import Link from "next/link";
@@ -44,6 +45,9 @@ const TopNavbar = () => {
     { label: "Discover", href: "/discover", active: pathName === "/discover" },
     { label: "Sports", href: "/sports", active: pathName === "/sports" },
     { label: "My List", href: "/library", active: pathName === "/library" },
+    ...(siteFeatures.watchStats
+      ? [{ label: "Stats", href: "/stats", active: pathName === "/stats" }]
+      : []),
     { label: "About", href: "/about", active: pathName === "/about" },
   ];
 
@@ -65,7 +69,7 @@ const TopNavbar = () => {
       maxWidth="full"
       classNames={{ wrapper: "px-2 md:px-4" }}
       className={cn(
-        "inset-0 z-40 h-min border-b border-foreground/5 bg-background/80 backdrop-blur-xl",
+        "border-foreground/5 bg-background/80 inset-0 z-40 h-min border-b backdrop-blur-xl",
         {
           "bg-background": pathName !== "/",
           "-mb-16 border-transparent bg-transparent": pathName === "/",
@@ -74,7 +78,7 @@ const TopNavbar = () => {
     >
       {pathName !== "/" && (
         <div
-          className="pointer-events-none border-background bg-background absolute inset-0 h-full w-full border-b"
+          className="border-background bg-background pointer-events-none absolute inset-0 h-full w-full border-b"
           style={{ opacity: opacity }}
         />
       )}
@@ -90,7 +94,7 @@ const TopNavbar = () => {
                 href={item.href}
                 aria-current={item.active ? "page" : undefined}
                 className={cn(
-                  "whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
+                  "rounded-lg px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                   item.active
                     ? "bg-foreground/10 text-foreground"
                     : "text-foreground/65 hover:bg-foreground/5 hover:text-foreground",
@@ -145,7 +149,7 @@ const TopNavbar = () => {
           <NavbarItem className="hidden xl:flex">
             <Link
               href="/download"
-              className="xmas-snow-button whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+              className="xmas-snow-button bg-primary text-primary-foreground rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap transition hover:opacity-90"
             >
               Install App
             </Link>

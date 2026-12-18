@@ -2032,5 +2032,117 @@
       "primevids"
     ],
     "reason": "No playable sources found"
+  },
+  {
+    "requestKey": "movie_969681",
+    "request": {
+      "type": "movie",
+      "id": "969681"
+    },
+    "attempts": 0,
+    "dueAt": "2026-12-18T04:53:59.529Z",
+    "createdAt": "2026-12-17T22:53:59.529Z",
+    "updatedAt": "2026-12-17T22:53:59.529Z",
+    "missingProviders": [
+      "flowcast",
+      "guru",
+      "primevids"
+    ],
+    "reason": "No playable sources found"
+  },
+  {
+    "requestKey": "tv_60059_s2_e10",
+    "request": {
+      "type": "tv",
+      "id": "60059",
+      "season": "2",
+      "episode": "10"
+    },
+    "attempts": 0,
+    "dueAt": "2026-12-18T07:39:42.943Z",
+    "createdAt": "2026-12-18T01:39:42.943Z",
+    "updatedAt": "2026-12-18T01:39:42.943Z",
+    "missingProviders": [
+      "flowcast",
+      "guru",
+      "primevids"
+    ],
+    "reason": "No playable sources found"
+  },
+  {
+    "requestKey": "tv_60059_s3_e1",
+    "request": {
+      "type": "tv",
+      "id": "60059",
+      "season": "3",
+      "episode": "1"
+    },
+    "attempts": 0,
+    "dueAt": "2026-12-18T07:39:58.287Z",
+    "createdAt": "2026-12-18T01:39:58.287Z",
+    "updatedAt": "2026-12-18T01:39:58.287Z",
+    "missingProviders": [
+      "flowcast",
+      "guru",
+      "primevids"
+    ],
+    "reason": "No playable sources found"
+  },
+  {
+    "requestKey": "tv_60059_s2_e8",
+    "request": {
+      "type": "tv",
+      "id": "60059",
+      "season": "2",
+      "episode": "8"
+    },
+    "attempts": 0,
+    "dueAt": "2026-12-18T07:52:07.388Z",
+    "createdAt": "2026-12-18T01:52:07.388Z",
+    "updatedAt": "2026-12-18T01:52:07.388Z",
+    "missingProviders": [
+      "flowcast",
+      "guru",
+      "primevids"
+    ],
+    "reason": "No playable sources found"
+  },
+  {
+    "requestKey": "tv_60059_s2_e9",
+    "request": {
+      "type": "tv",
+      "id": "60059",
+      "season": "2",
+      "episode": "9"
+    },
+    "attempts": 0,
+    "dueAt": "2026-12-18T07:52:46.386Z",
+    "createdAt": "2026-12-18T01:52:46.386Z",
+    "updatedAt": "2026-12-18T01:52:46.386Z",
+    "missingProviders": [
+      "flowcast",
+      "guru",
+      "primevids"
+    ],
+    "reason": "No playable sources found"
+  },
+  {
+    "requestKey": "tv_60059_s2_e1",
+    "request": {
+      "type": "tv",
+      "id": "60059",
+      "season": "2",
+      "episode": "1"
+    },
+    "attempts": 0,
+    "dueAt": "2026-12-18T08:00:15.057Z",
+    "createdAt": "2026-12-18T02:00:15.057Z",
+    "updatedAt": "2026-12-18T02:00:15.057Z",
+    "missingProviders": [
+      "flowcast",
+      "guru",
+      "primevids"
+    ],
+    "reason": "No playable sources found"
   }
 ]

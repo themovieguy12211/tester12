@@ -19,8 +19,7 @@ const Spotlight = () => {
   const { data } = useQuery<{ results: (Movie | TV)[] }>({
     queryKey: [`${kebabCase(trending.name)}-list`],
     queryFn: async () => {
-      const result =
-        content === "movie" ? await movieTrending.query() : await tvTrending.query();
+      const result = content === "movie" ? await movieTrending.query() : await tvTrending.query();
       return { results: result.results as (Movie | TV)[] };
     },
   });
@@ -36,7 +35,7 @@ const Spotlight = () => {
     (isMovie ? (item as Movie).release_date : (item as TV).first_air_date)?.slice(0, 4);
   const detailHref = (id: number) => `/${isMovie ? "movie" : "tv"}/${id}`;
   const shortcuts = siteConfig.navItems.filter((item) =>
-    ["/discover", "/sports", "/library", "/download"].includes(item.href),
+    ["/discover", "/sports", "/library", "/stats", "/download"].includes(item.href),
   );
 
   useEffect(() => {
@@ -55,14 +54,14 @@ const Spotlight = () => {
 
   return (
     <>
-      <section className="relative isolate flex h-[82vh] min-h-[540px] max-h-[900px] items-end overflow-hidden bg-[#09090b] text-white">
+      <section className="relative isolate flex h-[82vh] max-h-[900px] min-h-[540px] items-end overflow-hidden bg-[#09090b] text-white">
         {slides.map(
           (slide, index) =>
             slide.backdrop_path && (
               <div
                 key={slide.id}
                 aria-hidden="true"
-                className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 [background-position:center_22%] ${index === activeSlide ? "opacity-100" : "opacity-0"}`}
+                className={`absolute inset-0 bg-cover [background-position:center_22%] bg-center transition-opacity duration-1000 ${index === activeSlide ? "opacity-100" : "opacity-0"}`}
                 style={{
                   backgroundImage: `url("${getImageUrl(slide.backdrop_path, "backdrop", true)}")`,
                 }}
@@ -72,9 +71,9 @@ const Spotlight = () => {
         <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-transparent to-black/25" />
 
-        <div className="relative z-10 mx-auto w-full max-w-[1600px] px-5 pb-36 pt-28 sm:px-8 md:pb-44 lg:px-14">
+        <div className="relative z-10 mx-auto w-full max-w-[1600px] px-5 pt-28 pb-36 sm:px-8 md:pb-44 lg:px-14">
           <div className="max-w-2xl">
-            <p className="mb-4 text-xs font-semibold tracking-[0.22em] text-primary uppercase">
+            <p className="text-primary mb-4 text-xs font-semibold tracking-[0.22em] uppercase">
               321 movies · trending today
             </p>
             <h1 className="mb-4 text-4xl leading-[1.05] font-bold tracking-tight sm:text-5xl md:text-7xl">
@@ -151,7 +150,8 @@ const Spotlight = () => {
                   <FaChevronRight aria-hidden="true" className="size-3" />
                 </button>
                 <span className="text-xs text-white/60">
-                  {String(activeSlide + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
+                  {String(activeSlide + 1).padStart(2, "0")} /{" "}
+                  {String(slides.length).padStart(2, "0")}
                 </span>
               </div>
             )}
@@ -163,14 +163,14 @@ const Spotlight = () => {
         <section className="relative z-10 mx-auto -mt-24 w-full max-w-[1600px] pb-2">
           <div className="mb-3 flex items-end justify-between px-5 sm:px-8 lg:px-14">
             <div>
-              <p className="mb-1 text-[11px] font-semibold tracking-[0.18em] text-foreground/50 uppercase">
+              <p className="text-foreground/50 mb-1 text-[11px] font-semibold tracking-[0.18em] uppercase">
                 Trending now
               </p>
               <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Top 10 Today</h2>
             </div>
             <Link
               href={`/discover?type=todayTrending${isMovie ? "" : "&content=tv"}`}
-              className="text-sm text-foreground/70 transition hover:text-foreground"
+              className="text-foreground/70 hover:text-foreground text-sm transition"
             >
               View all <span aria-hidden="true">›</span>
             </Link>
@@ -208,7 +208,8 @@ const Spotlight = () => {
                       <div className="absolute right-3 bottom-3 left-24">
                         <p className="truncate text-sm font-semibold text-white">{titleOf(item)}</p>
                         <p className="mt-1 text-xs text-white/70">
-                          {yearOf(item)} {item.vote_average > 0 && `· ★ ${item.vote_average.toFixed(1)}`}
+                          {yearOf(item)}{" "}
+                          {item.vote_average > 0 && `· ★ ${item.vote_average.toFixed(1)}`}
                         </p>
                       </div>
                     </div>
@@ -222,7 +223,7 @@ const Spotlight = () => {
 
       <section className="mx-auto mt-8 w-full max-w-[1600px]">
         <div className="mb-3 px-5 sm:px-8 lg:px-14">
-          <p className="mb-1 text-[11px] font-semibold tracking-[0.18em] text-foreground/50 uppercase">
+          <p className="text-foreground/50 mb-1 text-[11px] font-semibold tracking-[0.18em] uppercase">
             Browse
           </p>
           <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Explore 321</h2>
@@ -235,9 +236,9 @@ const Spotlight = () => {
             <div key={item.href} className="embla__slide flex min-h-fit max-w-fit py-2">
               <Link
                 href={item.href}
-                className="group flex w-[150px] flex-col items-center gap-3 rounded-xl border border-foreground/10 bg-secondary-background/60 px-4 py-5 transition hover:border-primary/40 hover:bg-secondary-background sm:w-[190px]"
+                className="group border-foreground/10 bg-secondary-background/60 hover:border-primary/40 hover:bg-secondary-background flex w-[150px] flex-col items-center gap-3 rounded-xl border px-4 py-5 transition sm:w-[190px]"
               >
-                <span className="flex size-14 items-center justify-center rounded-full bg-primary/10 p-4 text-primary transition group-hover:bg-primary/20">
+                <span className="bg-primary/10 text-primary group-hover:bg-primary/20 flex size-14 items-center justify-center rounded-full p-4 transition">
                   {item.icon}
                 </span>
                 <span className="font-medium">

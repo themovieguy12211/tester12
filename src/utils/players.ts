@@ -1,4 +1,4 @@
-import { PlayersProps } from "@/types";
+import type { PlayersProps } from "@/types";
 
 export type CustomEmbed = { title: string; url: string };
 
@@ -45,6 +45,10 @@ const get321TvPlaylistUrl = (
   return `/api/player/vixsrc-playlist?${params.toString()}`;
 };
 
+const addResumeTime = (url: string, startAt?: number, param = "startAt") => {
+  if (typeof startAt !== "number" || !Number.isFinite(startAt) || startAt <= 0) return url;
+  return `${url}?${new URLSearchParams({ [param]: String(startAt) })}`;
+};
 
 
 
@@ -112,13 +116,15 @@ export const getMoviePlayers = (
     },
     {
       title: "VidSrc",
-      source: `https://vidsrc.to/embed/movie/${id}`,
+      source: addResumeTime(`https://vidsrc.sh/embed/movie/${id}`, startAt),
       ads: true,
+      resumable: true,
     },
     {
-      title: "vueeti",
-      source: `https://vumeto.xyz/embed/movie/${id}`,
+      title: "Vumeto",
+      source: addResumeTime(`https://vumeto.xyz/embed/movie/${id}`, startAt, "start"),
       ads: true,
+      resumable: true,
     },
   );
   if (piracyEmbedUrl) {
@@ -218,13 +224,19 @@ export const getTvShowPlayers = (
     },
     {
       title: "VidSrc",
-      source: `https://vidsrc.to/embed/tv/${id}/${season}/${episode}`,
+      source: addResumeTime(`https://vidsrc.sh/embed/tv/${id}/${season}/${episode}`, startAt),
       ads: true,
+      resumable: true,
     },
      {
-      title: "vueeti",
-      source: `https://vumeto.xyz/embed/tv/${id}/${season}/${episode}`,
+      title: "Vumeto",
+      source: addResumeTime(
+        `https://vumeto.xyz/embed/tv/${id}/${season}/${episode}`,
+        startAt,
+        "start",
+      ),
       ads: true,
+      resumable: true,
     },
    
   );

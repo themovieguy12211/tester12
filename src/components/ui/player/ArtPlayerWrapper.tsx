@@ -6,6 +6,8 @@ import artplayerPluginHlsControl from "artplayer-plugin-hls-control";
 import Hls from "hls.js";
 import { decodePlayerStreamUrl } from "@/utils/playerUrlCodec";
 import { scrapeAndReport } from "@/client/scraper";
+import { fetchIntroDbSegments } from "@/utils/introDb";
+import type { IntroDbSegment } from "@/utils/introDb";
 
 interface ArtPlayerWrapperProps {
   playlistUrl: string;
@@ -24,20 +26,6 @@ interface ExternalSubtitleTrack {
   lang: string;
   label: string;
   format: string;
-}
-
-interface Segment {
-  type: "intro" | "recap" | "credits" | "preview";
-  start: number;
-  end: number;
-  label: string;
-}
-
-interface SegmentData {
-  intro?: Array<{ start_ms?: number; end_ms?: number }>;
-  recap?: Array<{ start_ms?: number; end_ms?: number }>;
-  credits?: Array<{ start_ms?: number; end_ms?: number }>;
-  preview?: Array<{ start_ms?: number; end_ms?: number }>;
 }
 
 export const ArtPlayerWrapper: React.FC<ArtPlayerWrapperProps> = ({
@@ -440,48 +428,20 @@ export const ArtPlayerWrapper: React.FC<ArtPlayerWrapperProps> = ({
 
         // ── Fetch and setup skip segments ────────────────────────────────
         setLoadingStatus("Loading segments...");
-        let skipSegments: Segment[] = [];
-        let activeSegment: Segment | null = null;
+        let skipSegments: IntroDbSegment[] = [];
+        let activeSegment: IntroDbSegment | null = null;
         let skipBtn: HTMLButtonElement | null = null;
         let skipLabel: HTMLSpanElement | null = null;
 
         const fetchSegments = async () => {
           try {
-            const apiUrl = new URL("https://api.theintrodb.org/v3/media");
-            apiUrl.searchParams.set("tmdb_id", String(mediaId));
-            if (mediaType === "tv" && season != null && episode != null) {
-              apiUrl.searchParams.set("season", String(season));
-              apiUrl.searchParams.set("episode", String(episode));
-            }
-            if (art.video && isFinite(art.video.duration)) {
-              apiUrl.searchParams.set("duration_ms", Math.round(art.video.duration * 1000).toString());
-            }
-
-            const response = await fetch(apiUrl.toString(), { signal: AbortSignal.timeout(5000) });
-            if (!response.ok) throw new Error("Failed to fetch segments");
-
-            const data: SegmentData = await response.json();
-
-            // Parse all segment types
-            const segTypeConfig = {
-              intro: { label: "Skip Intro", icon: "🎬" },
-              recap: { label: "Skip Recap", icon: "⏮️" },
-              credits: { label: "Skip Credits", icon: "🎞️" },
-              preview: { label: "Skip Preview", icon: "▶️" },
-            };
-
-            (["intro", "recap", "credits", "preview"] as const).forEach((type) => {
-              const arr = data[type];
-              if (arr && Array.isArray(arr)) {
-                arr.forEach((seg) => {
-                  skipSegments.push({
-                    type,
-                    start: (seg.start_ms ?? 0) / 1000,
-                    end: (seg.end_ms ?? art.video.duration) / 1000,
-                    label: segTypeConfig[type].label,
-                  });
-                });
-              }
+            skipSegments = await fetchIntroDbSegments({
+              mediaId,
+              mediaType,
+              season,
+              episode,
+              durationSeconds: art.video?.duration,
+              signal: AbortSignal.timeout(5000),
             });
           } catch {
             // Segments are optional
@@ -503,7 +463,7 @@ export const ArtPlayerWrapper: React.FC<ArtPlayerWrapperProps> = ({
 
           skipBtn.onclick = () => {
             if (activeSegment && art.video) {
-              art.seek = activeSegment.end;
+              art.seek = activeSegment.end ?? art.duration;
               skipBtn!.style.display = "none";
               activeSegment = null;
             }
@@ -512,10 +472,10 @@ export const ArtPlayerWrapper: React.FC<ArtPlayerWrapperProps> = ({
           art.on("video:timeupdate", () => {
             if (!skipSegments.length) return;
             const ct = art.currentTime;
-            let current: Segment | null = null;
+            let current: IntroDbSegment | null = null;
 
             for (const seg of skipSegments) {
-              if (ct >= seg.start && ct < seg.end) {
+              if (ct >= seg.start && ct < (seg.end ?? art.duration)) {
                 current = seg;
                 break;
               }
@@ -642,7 +602,7 @@ export const ArtPlayerWrapper: React.FC<ArtPlayerWrapperProps> = ({
       const nextEpDiv = containerRef.current?.querySelector(".art-next-episode");
       if (nextEpDiv) nextEpDiv.remove();
     };
-  }, [playlistUrl, onNextEpisode]);
+  }, [playlistUrl, onNextEpisode, mediaId, mediaType, season, episode]);
 
   return (
     <div style={{ 

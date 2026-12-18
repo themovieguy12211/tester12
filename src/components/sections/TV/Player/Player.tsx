@@ -24,6 +24,7 @@ const HlsJsonPlayer = dynamic(() => import("@/components/ui/player/HlsJsonPlayer
 const VylaPlayer = dynamic(() => import("@/components/ui/player/VylaPlayer"));
 const NetflixPlayer = dynamic(() => import("@/components/ui/player/NetflixPlayer"));
 const ArtPlayerWrapper = dynamic(() => import("@/components/ui/player/ArtPlayerWrapper"));
+const ExternalEmbedPlayer = dynamic(() => import("@/components/ui/player/ExternalEmbedPlayer"));
 const TvShowPlayerHeader = dynamic(() => import("./Header"));
 const TvShowPlayerSourceSelection = dynamic(() => import("./SourceSelection"));
 const TvShowPlayerEpisodeSelection = dynamic(() => import("./EpisodeSelection"));
@@ -242,6 +243,8 @@ const TvShowPlayer: React.FC<TvShowPlayerProps> = ({
   }, [players.length, selectedSource, setSelectedSource]);
 
   const PLAYER = useMemo(() => players[selectedSource] || players[0], [players, selectedSource]);
+  const externalEmbedTitle =
+    PLAYER.title === "VidSrc" || PLAYER.title === "Vumeto" ? PLAYER.title : null;
   const isPlaylistJsonPlayer = PLAYER.mode === "playlist_json";
   const isNativeHlsPlayer = PLAYER.mode === "native_hls";
   const showServerButton = isPlaylistJsonPlayer || isNativeHlsPlayer;
@@ -393,6 +396,19 @@ const TvShowPlayer: React.FC<TvShowPlayerProps> = ({
                       startAt={startAt}
                       onFatalError={handlePrimaryPlayerError}
                       className="absolute inset-0 z-10 h-full w-full"
+                    />
+                  ) : externalEmbedTitle ? (
+                    <ExternalEmbedPlayer
+                      key={PLAYER.title}
+                      title={externalEmbedTitle}
+                      source={PLAYER.source}
+                      mediaId={id}
+                      mediaType="tv"
+                      season={episode.season_number}
+                      episode={episode.episode_number}
+                      className={cn("absolute inset-0 z-10 h-full w-full", {
+                        "pointer-events-none": idle && !mobile,
+                      })}
                     />
                   ) : (
                     <iframe

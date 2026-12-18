@@ -1,4 +1,5 @@
 import { tmdb } from "@/api/tmdb";
+import { siteFeatures } from "@/config/features";
 import { SiteConfigType } from "@/types";
 import { BiSearchAlt2, BiSolidSearchAlt2 } from "react-icons/bi";
 import { GoHomeFill, GoHome } from "react-icons/go";
@@ -15,7 +16,7 @@ import {
   IoPhonePortrait,
   IoPhonePortraitOutline,
 } from "react-icons/io5";
-import { TbFolder, TbFolderFilled } from "react-icons/tb";
+import { TbChartAreaFilled, TbChartBar, TbFolder, TbFolderFilled } from "react-icons/tb";
 
 export const siteConfig: SiteConfigType = {
   name: "321movies",
@@ -52,6 +53,16 @@ export const siteConfig: SiteConfigType = {
       icon: <TbFolder className="size-full" />,
       activeIcon: <TbFolderFilled className="size-full" />,
     },
+    ...(siteFeatures.watchStats
+      ? [
+          {
+            label: "Stats",
+            href: "/stats",
+            icon: <TbChartBar className="size-full" />,
+            activeIcon: <TbChartAreaFilled className="size-full" />,
+          },
+        ]
+      : []),
     {
       label: "About",
       href: "/about",
