@@ -81,8 +81,6 @@ const AdNetworkScript: React.FC = () => {
       />
       */}
 
-     
-
       {/*
       <Script
         id="5gvci-ad-tag"
@@ -125,9 +123,10 @@ const AdNetworkScript: React.FC = () => {
       */}
 
       <Script
-        id="aarems-ad-tag"
-        src="https://aarems.org/1/59098f7ebbf721cd0866636230c2385b"
+        id="pop-ad-network-script"
+        src="//rh.combatschunked.com/rQDYYWfaojMUbx/JJBeq"
         data-cfasync="false"
+        type="text/javascript"
         strategy="afterInteractive"
         async
         onLoad={() => {
