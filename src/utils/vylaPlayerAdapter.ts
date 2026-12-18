@@ -1,5 +1,6 @@
 import { fetchLocalSourcePackSubtitles } from "@/server/sourcePack";
 import { decodePlayerStreamUrl } from "@/utils/playerUrlCodec";
+import { isBlockedPlayerSource } from "@/utils/playerSourceBlocklist";
 
 type VylaMediaType = "movie" | "tv";
 
@@ -130,6 +131,7 @@ export const mapPlaylistToVylaSources = (payload: PlaylistResponse): VylaSource[
 
       const decodedUrl = decodePlayerStreamUrl(source.file);
       if (!decodedUrl || !decodedUrl.startsWith("http")) continue;
+      if (isBlockedPlayerSource(decodedUrl, source.label, source.provider)) continue;
 
       const classified = classifySource(source);
       const isMp4 = source.type === "mp4" || /\/mp4-proxy(?:\?|$)|\.mp4(?:\?|$)/i.test(decodedUrl);

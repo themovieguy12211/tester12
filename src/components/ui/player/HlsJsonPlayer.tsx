@@ -4,6 +4,7 @@ import { ContentType } from "@/types";
 import { cn } from "@/utils/helpers";
 import { Close, Server } from "@/utils/icons";
 import { decodePlayerStreamUrl } from "@/utils/playerUrlCodec";
+import { isBlockedPlayerSource } from "@/utils/playerSourceBlocklist";
 import { Spinner } from "@heroui/react";
 import { defineCustomElements } from "vidstack/elements";
 import { createElement, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -165,6 +166,11 @@ const pickHlsSources = (payload: PlaylistResponse): StreamSourceOption[] => {
 
       if (!decodedFile || decodedFile.length === 0) {
         console.warn("[HlsJsonPlayer] Decoded file is empty, skipping source");
+        continue;
+      }
+
+      if (isBlockedPlayerSource(decodedFile, source.label, source.provider)) {
+        console.info("[HlsJsonPlayer] Blocked source:", source.label || source.provider);
         continue;
       }
 

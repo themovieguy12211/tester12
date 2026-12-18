@@ -5,6 +5,7 @@ import ArtPlayer from "artplayer";
 import artplayerPluginHlsControl from "artplayer-plugin-hls-control";
 import Hls from "hls.js";
 import { decodePlayerStreamUrl } from "@/utils/playerUrlCodec";
+import { isBlockedPlayerSource } from "@/utils/playerSourceBlocklist";
 import { scrapeAndReport } from "@/client/scraper";
 import { fetchIntroDbSegments } from "@/utils/introDb";
 import type { IntroDbSegment } from "@/utils/introDb";
@@ -114,6 +115,7 @@ export const ArtPlayerWrapper: React.FC<ArtPlayerWrapperProps> = ({
           idx,
           default: source.default || idx === 0,
           html: source.label || source.provider || `Source ${idx + 1}`,
+          provider: source.provider,
           url: decodePlayerStreamUrl(source.file || source.url),
         }));
         if (decoded.length === 0) throw new Error("No sources available");
@@ -128,7 +130,9 @@ export const ArtPlayerWrapper: React.FC<ArtPlayerWrapperProps> = ({
           /ls-20/i,
         ];
         const preFiltered = decoded.filter(s => {
-          const blocked = BLOCKED_PATTERNS.some(p => p.test(s.html));
+          const blocked =
+            BLOCKED_PATTERNS.some(p => p.test(s.html)) ||
+            isBlockedPlayerSource(s.url, s.html, s.provider);
           if (blocked) console.log('[ArtPlayer] Blocked:', s.html);
           return !blocked;
         });

@@ -5,6 +5,7 @@ import { cn } from "@/utils/helpers";
 import { fetchIntroDbSegments } from "@/utils/introDb";
 import type { IntroDbSegment } from "@/utils/introDb";
 import { decodePlayerStreamUrl } from "@/utils/playerUrlCodec";
+import { isBlockedPlayerSource } from "@/utils/playerSourceBlocklist";
 import { scrapeAndReport } from "@/client/scraper";
 import MidrollAdOverlay from "@/components/ui/player/MidrollAdOverlay";
 import Hls from "hls.js";
@@ -126,9 +127,14 @@ const pickHlsSources = (payload: PlaylistResponse): StreamSourceOption[] => {
       // Accept both HLS and MP4 sources
       if (typeof source.file !== "string" || source.file.length === 0) continue;
       const label = source.label?.trim() || source.provider || "Auto";
-      if (BLOCKED_LABELS.some(p => p.test(label))) continue;
       const decodedFile = decodePlayerStreamUrl(source.file);
       if (!decodedFile || decodedFile.length === 0) continue;
+      if (
+        BLOCKED_LABELS.some((pattern) => pattern.test(label)) ||
+        isBlockedPlayerSource(decodedFile, label, source.provider)
+      ) {
+        continue;
+      }
       collected.push({
         file: decodedFile,
         label,
